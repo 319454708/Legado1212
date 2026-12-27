@@ -80,14 +80,6 @@ static def releaseCode() {
 def name = "legado"
 def version = "3." + releaseTime()
 def gitCommits = 0
-// 本机固定用户 ID 的真值不入库：只从本机 local.properties（键 legado.fixedUserId，已在 .gitignore）读取。
-// 公开仓库/别人拉下来时该键不存在 → 编译进 BuildConfig.FIXED_USER_ID 的空字符串 → 不启用固定 ID。
-def localProps = new Properties()
-def localPropsFile = rootProject.file("local.properties")
-if (localPropsFile.exists()) {
-    localPropsFile.withInputStream { localProps.load(it) }
-}
-def fixedUserIdValue = (project.findProperty("legado.fixedUserId") ?: localProps.getProperty("legado.fixedUserId") ?: "").toString().trim()
 def bundledReleaseStoreFile = rootProject.file(".github/workflows/legado.jks")
 def resolvedReleaseStoreFile = project.findProperty("RELEASE_STORE_FILE") ? file(project.property("RELEASE_STORE_FILE")) : (bundledReleaseStoreFile.exists() ? bundledReleaseStoreFile : null)
 def resolvedReleaseKeyAlias = project.findProperty("RELEASE_KEY_ALIAS") ?: "legado"
@@ -138,9 +130,6 @@ android {
 
         buildConfigField "String", "Cronet_Version", "\"$CronetVersion\""
         buildConfigField "String", "Cronet_Main_Version", "\"$CronetMainVersion\""
-
-        // 空字符串表示不启用固定用户 ID（走按设备生成的稳定 ID）
-        buildConfigField "String", "FIXED_USER_ID", "\"${fixedUserIdValue}\""
 
         javaCompileOptions {
             annotationProcessorOptions {
