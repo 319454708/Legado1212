@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 原排序按钮位置改为「切换新版发现」入口（排序按钮已移除） -->
+    <item
+        android:id="@+id/action_switch_explore"
+        android:title="@string/switch_to_new_explore"
+        android:icon="@drawable/ic_exchange"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/menu_group"
+        android:title="@string/group"
+        android:icon="@drawable/ic_groups"
+        app:showAsAction="always">
+
+        <menu />
+
+    </item>
+
+    <!-- 新版发现的列数选择（仅新版模式可见） -->
+    <item
+        android:id="@+id/menu_select_column"
+        android:icon="@drawable/ic_view_quilt"
+        android:title="@string/select_column_count"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <!-- 原三点菜单位置改为「书源管理」入口（点击直接进入书源管理页面），图标为圆形齿轮 -->
+    <item
+        android:id="@+id/menu_more"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/book_source_manage"
+        app:showAsAction="always" />
+
+</menu>
