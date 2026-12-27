@@ -143,6 +143,7 @@ object CommentCacheControl {
     fun clearOnAppExit() {
         CoroutineScope(Dispatchers.IO).launch {
             runCatching { clearAll() }
+            runCatching { SegmentCommentCache.clearTempAll() }
         }
     }
 

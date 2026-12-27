@@ -534,7 +534,15 @@ object CacheBook {
             if (BookHelp.hasContent(book, chapter)) {
                 val task = Coroutine.async(scope, context, executeContext = context) {
                     BookHelp.getContent(book, chapter)?.let {
-                        BookHelp.saveImages(bookSource, book, chapter, it, 1)
+                        // 离线缓存不下载段评图片：只保留正文里的点击入口，不占内存和空间
+                        BookHelp.saveImages(
+                            bookSource,
+                            book,
+                            chapter,
+                            it,
+                            1,
+                            includeSegmentComment = false,
+                        )
                     }
                 }.onSuccess {
                     onSuccess(chapter)

@@ -88,6 +88,7 @@ object BookHelp {
             FileUtils.getPath(downloadDir, cacheFolderName),
         )
         ContentCacheGuard.clearAllEdited()
+        SegmentCommentCache.clearTempAll()
     }
 
     fun clearCache(book: Book) {
@@ -96,6 +97,7 @@ object BookHelp {
         val filePath = FileUtils.getPath(downloadDir, cacheFolderName, book.getFolderName())
         FileUtils.delete(filePath)
         ContentCacheGuard.clearBookEdited(book)
+        SegmentCommentCache.clearBook(book)
     }
 
     fun updateCacheFolder(oldBook: Book, newBook: Book) {
@@ -287,11 +289,23 @@ object BookHelp {
         bookChapter: BookChapter,
         content: String,
         concurrency: Int = AppConfig.threadCount,
+        includeSegmentComment: Boolean = true,
     ) = coroutineScope {
         // 手动编辑过的章节：配图以编辑版本为准，删掉的图不再补回来
         if (ContentCacheGuard.isUserEdited(book, bookChapter)) return@coroutineScope
-        flowImages(bookChapter, content).onEachParallel(concurrency) { mSrc ->
-            saveImage(bookSource, book, mSrc, bookChapter)
+        flow {
+            val matcher = AppPattern.imgPattern.matcher(content)
+            while (matcher.find()) {
+                matcher.group(1)?.let { emit(it) }
+            }
+        }.onEachParallel(concurrency) { rawSrc ->
+            val mSrc = NetworkUtils.getAbsoluteURL(bookChapter.url, rawSrc)
+            // 段评入口也是正文里的图片：离线缓存时跳过（不下载、不占空间），阅读页照常加载
+            val isSegmentComment = SegmentCommentCache.isSegmentCommentSrc(rawSrc) ||
+                SegmentCommentCache.isSegmentCommentSrc(mSrc)
+            if (includeSegmentComment || !isSegmentComment) {
+                saveImage(bookSource, book, mSrc, bookChapter)
+            }
         }.collect()
     }
 
@@ -376,12 +390,21 @@ object BookHelp {
         }
     }
 
-    fun getImage(book: Book, src: String): File = downloadDir.getFile(
-        cacheFolderName,
-        book.getFolderName(),
-        cacheImageFolderName,
-        "${MD5Utils.md5Encode16(src)}.${getImageSuffix(src)}",
-    )
+    fun imageFileName(src: String): String =
+        "${MD5Utils.md5Encode16(src)}.${getImageSuffix(src)}"
+
+    fun getImage(book: Book, src: String): File {
+        // 段评图片只放应用临时目录，退出/切后台自动清理，不进入书库缓存目录
+        if (SegmentCommentCache.isSegmentCommentSrc(src)) {
+            return SegmentCommentCache.imageFile(book, src)
+        }
+        return downloadDir.getFile(
+            cacheFolderName,
+            book.getFolderName(),
+            cacheImageFolderName,
+            imageFileName(src),
+        )
+    }
 
     /**
      * 原子写入书籍图片缓存。
@@ -546,6 +569,13 @@ object BookHelp {
             val matcher = AppPattern.imgPattern.matcher(it)
             while (matcher.find()) {
                 val src = matcher.group(1)!!
+                val mSrc = NetworkUtils.getAbsoluteURL(bookChapter.url, src)
+                // 段评图片不入书库缓存，离线缓存完整性检查时跳过，避免一直判定图片不完整
+                if (SegmentCommentCache.isSegmentCommentSrc(src) ||
+                    SegmentCommentCache.isSegmentCommentSrc(mSrc)
+                ) {
+                    continue
+                }
                 val image = getImage(book, src)
                 if (!image.exists()) {
                     ret = false

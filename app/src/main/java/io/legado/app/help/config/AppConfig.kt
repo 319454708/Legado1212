@@ -1075,7 +1075,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         appCtx.putPrefString(PreferKey.defaultHomePage, key)
     }
 
-    val updateToVariant get() = appCtx.getPrefString(PreferKey.updateToVariant, "default_version")
 
     val streamReadAloudAudio get() = appCtx.getPrefBoolean(PreferKey.streamReadAloudAudio, false)
 
@@ -1372,7 +1371,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.welcomeShowIconDark, value)
         }
 
-    val autoUpdateVariant get() = appCtx.getPrefBoolean("autoUpdateVariant", true)
 
     // ==================== 字重精细调整配置 ====================
 

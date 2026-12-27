@@ -37,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.legado.app.R
 import io.legado.app.help.book.CommentCacheControl
+import io.legado.app.help.book.SegmentCommentCache
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.eInkGrayscale
 import io.legado.app.ui.widget.components.dialog.BaseComposeDialogFragment
@@ -53,7 +54,7 @@ import kotlinx.coroutines.withContext
  * 行为：
  * - 打开即开始扫描：显示进度圈 + 「正在扫描…」，此时「清空段评缓存」置灰不可点，「取消」可中止扫描；
  * - 扫描完成：显示扫描到的条数与占用，并激活「清空段评缓存」；
- * - 点「清空段评缓存」：只删除段评/章评/书评类缓存，绝不触碰已缓存的正文；
+ * - 点「清空段评缓存」：只删除段评/章评/书评类缓存与段评图片（临时目录 + 旧版残留），绝不触碰已缓存的正文；
  * - 清理中两个按钮都不可点，清理完显示结果，「取消」只关闭弹窗。
  *
  * @param onDismiss 关闭弹窗（扫描中关闭＝中止扫描，扫描结果直接丢弃）
@@ -71,11 +72,19 @@ fun CommentCacheDialog(onDismiss: () -> Unit) {
         phase = Phase.SCANNING
         scanFailed = false
         try {
-            val result = withContext(Dispatchers.IO) { CommentCacheControl.scan() }
+            // 段评缓存包含两类：书源写入缓存的段评键 + 段评气泡/临时段评图片文件
+            val result = withContext(Dispatchers.IO) {
+                val keyScan = CommentCacheControl.scan()
+                val imageScan = SegmentCommentCache.scanAll()
+                Pair(
+                    keyScan.count + imageScan.totalCount,
+                    keyScan.sizeBytes + imageScan.totalSize
+                )
+            }
             message = context.getString(
                 R.string.clear_comment_cache_scan_result,
-                result.count,
-                Formatter.formatFileSize(context, result.sizeBytes)
+                result.first,
+                Formatter.formatFileSize(context, result.second)
             )
             phase = Phase.SCANNED
         } catch (e: CancellationException) {
@@ -166,7 +175,7 @@ fun CommentCacheDialog(onDismiss: () -> Unit) {
                                 phase = Phase.CLEARING
                                 try {
                                     val cleared = withContext(Dispatchers.IO) {
-                                        CommentCacheControl.clearAll()
+                                        CommentCacheControl.clearAll() + SegmentCommentCache.clearAll()
                                     }
                                     message = context.getString(
                                         R.string.clear_comment_cache_done,

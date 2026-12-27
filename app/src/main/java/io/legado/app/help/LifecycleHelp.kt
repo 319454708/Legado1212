@@ -21,6 +21,7 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
     private val activities: MutableList<WeakReference<Activity>> = arrayListOf()
     private val services: MutableList<WeakReference<BaseService>> = arrayListOf()
     private var appFinishedListener: (() -> Unit)? = null
+    private var appBackgroundListener: (() -> Unit)? = null
     private var currentActivityRef: WeakReference<Activity>? = null
 
     /**
@@ -110,6 +111,10 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
         this.appFinishedListener = appFinishedListener
     }
 
+    fun setOnAppBackgroundListener(appBackgroundListener: (() -> Unit)) {
+        this.appBackgroundListener = appBackgroundListener
+    }
+
     override fun onActivityPaused(activity: Activity) {
         LogUtils.d(TAG, "${activity::class.simpleName} onPause")
     }
@@ -162,8 +167,12 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
     @Synchronized
     override fun onActivityStopped(activity: Activity) {
         LogUtils.d(TAG, "${activity::class.simpleName} onStop")
+        val wasForeground = startedActivityCount > 0
         startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
-        // 切到后台不清段评缓存（回到前台还能看），真正退出见 onActivityDestroyed / onTaskRemoved
+        // 整个 App 退到后台（计数归零）：触发后台回调，用于清理段评临时数据
+        if (wasForeground && startedActivityCount == 0) {
+            appBackgroundListener?.invoke()
+        }
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

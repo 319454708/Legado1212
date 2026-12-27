@@ -12,6 +12,7 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookSource
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.book.BookHelp
+import io.legado.app.help.book.SegmentCommentCache
 import io.legado.app.help.book.isEpub
 import io.legado.app.help.book.isMobi
 import io.legado.app.help.book.isPdf
@@ -305,6 +306,21 @@ object ImageProvider {
      */
     fun clear() {
         bitmapLruCache.evictAll()
+    }
+
+    /**
+     * 清除段评气泡与临时段评图片的位图缓存
+     */
+    fun clearSegmentCommentCache() {
+        val tempPrefix = SegmentCommentCache.tempRootDir().absolutePath
+        val segmentKeys = bitmapLruCache.snapshot().keys.filter { key ->
+            key.startsWith(ParagraphBubbleRenderer.SCHEME_PREFIX) || key.startsWith(tempPrefix)
+        }
+        segmentKeys.forEach { bitmapLruCache.remove(it) }
+        val gifKeys = gifFileCache.keys.filter { key ->
+            key.startsWith(ParagraphBubbleRenderer.SCHEME_PREFIX) || key.startsWith(tempPrefix)
+        }
+        gifKeys.forEach { gifFileCache.remove(it) }
     }
 
 }

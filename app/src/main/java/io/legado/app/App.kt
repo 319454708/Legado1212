@@ -32,6 +32,7 @@ import io.legado.app.data.entities.rule.ContentRule
 import io.legado.app.data.entities.rule.ExploreRule
 import io.legado.app.data.entities.rule.SearchRule
 import io.legado.app.help.book.CommentCacheControl
+import io.legado.app.help.book.SegmentCommentCache
 import io.legado.app.help.AppFreezeMonitor
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.CrashHandler
@@ -95,6 +96,13 @@ class App : Application() {
         LauncherIconHelp.fixLauncherIconPref()
         AppConfig.migrateClipboardImportMode()
         registerActivityLifecycleCallbacks(LifecycleHelp)
+        // 段评临时图片只在阅读期间保留：退出应用、切到后台都自动清掉
+        LifecycleHelp.setOnAppFinishedListener {
+            CoroutineScope(Dispatchers.IO).launch { SegmentCommentCache.clearTempAll() }
+        }
+        LifecycleHelp.setOnAppBackgroundListener {
+            CoroutineScope(Dispatchers.IO).launch { SegmentCommentCache.clearTempAll() }
+        }
         defaultSharedPreferences.registerOnSharedPreferenceChangeListener(AppConfig)
         // 底栏自定义图标首次应用时要同步解码（实测 10 张合计约 0.6s 主线程阻塞）。
         // 这里用纯后台调度器直接跑：走 Coroutine.async 会先派发回主线程排队，
@@ -147,6 +155,7 @@ class App : Application() {
             }
             RuleBigDataHelp.clearInvalid()
             BookHelp.clearInvalidCache()
+            SegmentCommentCache.clearTempAll()
             Backup.clearCache()
             SourceRecycleBinHelp.cleanupExpired()
             ReadBookConfig.clearBgAndCache()
