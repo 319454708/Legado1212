@@ -5585,7 +5585,7 @@ index 0000000..1841c84
 +    }
 +}
 diff --git a/app/src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt b/app/src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt
-index 0ce533b..c5659ce 100644
+index 0ce533b..fc1a25f 100644
 --- a/app/src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt
 +++ b/app/src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt
 @@ -3,6 +3,7 @@ package io.legado.app.ui.book.info
@@ -5706,9 +5706,9 @@ index 0ce533b..c5659ce 100644
 +        if (!isLand) {
 +            binding.arcView?.let { arc ->
 +                val arcLp = arc.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
-+                // 封面底部 = 高 + 卡片上下各 3dp 外边距；弧底比封面底部多留 1dp，与正文背景无缝衔接
++                // 封面底部 = 高 + 卡片上下各 3dp 外边距；弧底比封面底部多留 15dp（与原版 110dp 封面时一致）
 +                val coverBottom = width * 4 / 3 + 6.dpToPx()
-+                arcLp.topMargin = (coverBottom - 78.dpToPx() + 1.dpToPx()).coerceAtLeast(90.dpToPx())
++                arcLp.topMargin = (coverBottom + 15.dpToPx() - 78.dpToPx()).coerceAtLeast(90.dpToPx())
 +                arc.layoutParams = arcLp
 +            }
 +        }
@@ -11436,7 +11436,7 @@ index 49f5ec3..5d9d1c8 100644
          </LinearLayout>
      </LinearLayout>
 diff --git a/app/src/main/res/layout/activity_book_info.xml b/app/src/main/res/layout/activity_book_info.xml
-index 50fca56..49b7d22 100644
+index 50fca56..ab1f739 100644
 --- a/app/src/main/res/layout/activity_book_info.xml
 +++ b/app/src/main/res/layout/activity_book_info.xml
 @@ -61,7 +61,7 @@
@@ -11444,7 +11444,7 @@ index 50fca56..49b7d22 100644
                              android:layout_width="match_parent"
                              android:layout_height="78dp"
 -                            android:layout_marginTop="90dp"
-+                            android:layout_marginTop="116dp"
++                            android:layout_marginTop="130dp"
                              app:arcDirectionTop="true"
                              app:arcHeight="36dp"
                              app:bgColor="@color/background" />
@@ -11897,6 +11897,18 @@ index 72a51a5..3d67c76 100644
 +    <string name="content_guard_rules_desc">設定正文校驗規則與跳過規則</string>
 +    <string name="content_guard_skip_rules_title">正文校驗</string>
  </resources>
+diff --git a/app/src/main/res/values-zh/arrays.xml b/app/src/main/res/values-zh/arrays.xml
+index f7d2a7d..f0c034b 100644
+--- a/app/src/main/res/values-zh/arrays.xml
++++ b/app/src/main/res/values-zh/arrays.xml
+@@ -64,6 +64,7 @@
+     </string-array>
+ 
+     <string-array name="icon_names">
++        <item>默认图标</item>
+         <item>iconMain</item>
+         <item>icon1</item>
+         <item>icon2</item>
 diff --git a/app/src/main/res/values-zh/strings.xml b/app/src/main/res/values-zh/strings.xml
 index b82fec3..5e5c859 100644
 --- a/app/src/main/res/values-zh/strings.xml
@@ -12342,7 +12354,7 @@ index 0000000..ca31b07
 +8. **发布**：main 提交并推送 → 打版本标签 → 上传源码 zip 与两个公开 APK 到 `319454708/Legado1212` 的 GitHub Release（附件命名 `LegadoQ_v<版本>_public_arm64-v8a.apk`、`LegadoQ1_v<版本>_public_arm64-v8a.apk`、`LegadoQ_v<版本>_source.zip`）→ 用发布后的真实 Release 核对应用内更新检测能正确识别本包对应的新版本。
 diff --git a/docs/upstream-sync/legado-q-changes-vs-upstream.md b/docs/upstream-sync/legado-q-changes-vs-upstream.md
 new file mode 100644
-index 0000000..f9603b4
+index 0000000..baf6a24
 --- /dev/null
 +++ b/docs/upstream-sync/legado-q-changes-vs-upstream.md
 @@ -0,0 +1,174 @@
@@ -12376,7 +12388,7 @@ index 0000000..f9603b4
 +- 点 **离线缓存**：本地书提示无需缓存；网络书弹出 `BookCacheRangeDialog`，可选起止章节、显示已缓存/未缓存统计，确定后才 `CacheBook.start`；未加入书架只关弹窗不下载。
 +- 菜单 **正文校验** 开关；「日志」与「正文校验」已对调，菜单末尾顺序为 `… → 清理缓存 → 日志 → 正文校验`。
 +- 「清除缓存」由直接弹窗改为 **滑块确认** 弹窗。
-+- 封面尺寸（2026-12-29）：竖屏 110×160dp → **140×200dp**，横屏 165×240dp → **210×300dp**（`CoverImageView` 高度恒按宽 4:3 渲染，竖屏实际约 140×187dp、横屏约 210×280dp，不拉伸变形）。窄屏在 `BookInfoActivity.fitCoverSize()` 里按屏宽比例收缩（竖屏上限屏宽 46%、横屏 32%，下限 72dp）；竖屏顶部弧形背景 `arc_view` 的 `layout_marginTop` 由 90dp 调到 116dp，并随封面底部同步对齐，封面变大后不露底。
++- 封面尺寸（2026-12-29）：竖屏 110×160dp → **140×200dp**，横屏 165×240dp → **210×300dp**（`CoverImageView` 高度恒按宽 4:3 渲染，竖屏实际约 140×187dp、横屏约 210×280dp，不拉伸变形）。窄屏在 `BookInfoActivity.fitCoverSize()` 里按屏宽比例收缩（竖屏上限屏宽 46%、横屏 32%，下限 72dp）；竖屏顶部弧形背景 `arc_view` 的 `layout_marginTop` 由 90dp 调到 130dp（封面底部到弧底保持原版约 15dp 留白），并随封面底部同步对齐，封面变大后不露底；`icon_names` 的 `values-zh` 翻译数组同步在首位补「默认图标」，避免中文环境下条目错位。
 +- 封面大图查看（2026-12-29）：长按简介页封面打开 `PhotoDialog` 时传 `fitScreen = true`，`PhotoView` 新增 `autoFitUp` 开关（默认 false）：开启后小图也等比放大到刚好适配屏幕，而不是按原尺寸显示；双指缩放、双击缩放上限（2.5×）等原逻辑不变。`activity_image_crop` 和其他 `PhotoDialog` 调用方不传该参数，行为与原来一致。
 +
 +### 1.4 发现页（`res/menu/main_explore.xml`、`ExploreFragment.kt`、`ExploreShowActivity.kt`）
