@@ -109,7 +109,7 @@
 | 签名 | 同一签名，SHA-256 `93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e` | 同左 |
 | ABI | 仅 `arm64-v8a` | 仅 `arm64-v8a` |
 
-- 版本号规则（`app/build.gradle`）：versionName = `"3." + releaseTime()`，`releaseTime` 格式 `yy.MMddHH`（GMT+8，如 `3.26.122807`）；versionCode = `releaseCode`，格式 `yyDDDHHmm`（如 `2636207xx`，需大于上次 `263620448`）。两个 flavor 需错开分钟编译，避免版本号相同。
+- 版本号规则（`app/build.gradle`）：versionName = `"3." + releaseTime()`，`releaseTime` 格式 `yy.MMddHH`（GMT+8，精确到**小时**，如 `3.26.122808`）；versionCode = `releaseCode`，格式 `yyDDDHHmm`（GMT+8，精确到**分钟**，如 `263620802`）。所以两个 flavor 在同一小时内先后编译时 versionName 会相同、但 versionCode（提交给系统的升级依据）不同；应用内更新只按各自包名前缀匹配自己的附件（`LegadoQ_` / `LegadoQ1_`），两者互不影响。
 - **独立用户 ID**（原固定 ID 注入逻辑已移除，commit `9a4de46`）：`AppConst.androidId` 由本机 ANDROID_ID 做不可逆哈希 `sha256("legado-q:<ANDROID_ID>").take(16)`；同一设备主体版和共存版读到**同一个 16 位 ID**（书源 JS `java.androidId()`、默认临时用户、`deviceId`、登录信息 AES 密钥、Web 服务 token、阅读记录、MCP 都读它）；不同设备各不相同；卸载重装不变；取不到 ANDROID_ID 时退回本地持久化的随机 16 位 ID。代码里没有任何固定 ID。
 - `google-services.json` 补充了 q / q1 两个 release/debug 包名的配置项（同一 Firebase 项目）。
 

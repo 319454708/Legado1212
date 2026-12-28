@@ -59,7 +59,7 @@ git apply --stat docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch
    - 对照清单第 1~6 节抽查：书架菜单 12 个原版图标 + 右侧「正文校验」「评论清理」「日志」；发现页无排序按钮、原位置是切换新版发现、三点位置是书源管理、分组按钮不变；简介页三按钮「加入书架 → 离线缓存 → 阅读」；清理缓存滑块确认；正文校验页开关与内置规则；目录坍缩保护；更新检测只出现自有仓库地址并按包名区分 `LegadoQ_` / `LegadoQ1_`；
    - 全仓（含文档、补丁、提交历史）搜不到那串固定用户 ID，也没有 `FIXED_USER_ID` / `fixedUserId`；
    - `local.properties` 只有 `sdk.dir`，没有签名密钥、令牌、私人书源入库；`LICENSE`（GPL-3.0）与 README 里的原作者署名、上游链接仍在。
-6. **重编两个包**（仅 arm64-v8a，两个 flavor 错开分钟编译让版本号不同）：
+6. **重编两个包**（仅 arm64-v8a；versionName 精确到小时 `yy.MMddHH`，versionCode 精确到分钟 `yyDDDHHmm`，同一小时内两个 flavor 的 versionName 可能相同，但 versionCode 不同、互不影响）：
    ```bash
    ./gradlew :app:assembleAppMaxRelease   # 主体版「阅读·Q」 io.legado.app.yuedu.q.release
    ./gradlew :app:assembleAppSRelease     # 共存版「阅读·Q1」 io.legado.app.yuedu.q1.release
