@@ -17,6 +17,7 @@ import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.IntentAction
 import io.legado.app.constant.NotificationId
+import io.legado.app.help.update.UpdateApkVerifier
 import io.legado.app.utils.IntentType
 import io.legado.app.utils.openFileUri
 import io.legado.app.utils.servicePendingIntent
@@ -26,6 +27,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import splitties.init.appCtx
 import splitties.systemservices.downloadManager
 import splitties.systemservices.notificationManager
@@ -179,9 +182,41 @@ class DownloadService : BaseService() {
     private fun successDownload(downloadId: Long) {
         if (!completeDownloads.contains(downloadId)) {
             completeDownloads.add(downloadId)
-            val fileName = downloads[downloadId]?.fileName
+            val downloadInfo = downloads[downloadId]
+            val fileName = downloadInfo?.fileName
             AppLog.put("✅下载完成: $fileName")
-            openDownload(downloadId, fileName)
+            if (downloadInfo != null &&
+                UpdateApkVerifier.isOwnUpdateAsset(downloadInfo.url, downloadInfo.fileName)
+            ) {
+                // 阅读·Q 应用内更新包：先核对包名与签名，对得上才打开安装
+                verifyUpdateApkAndOpen(downloadId, downloadInfo)
+            } else {
+                openDownload(downloadId, fileName)
+            }
+        }
+    }
+
+    /**
+     * 阅读·Q 应用内更新包下载完成后：复制到私有缓存校验包名/签名证书，通过才打开安装；
+     * 不通过则提示并放弃安装（临时文件在校验结束时删除）。
+     */
+    private fun verifyUpdateApkAndOpen(downloadId: Long, downloadInfo: DownloadInfo) {
+        lifecycleScope.launch {
+            val failure = withContext(Dispatchers.IO) {
+                val uri = runCatching { downloadManager.getUriForDownloadedFile(downloadId) }.getOrNull()
+                if (uri == null) {
+                    "找不到下载的安装包"
+                } else {
+                    UpdateApkVerifier.verifyDownloadedApk(this@DownloadService, uri)
+                }
+            }
+            if (failure == null) {
+                openDownload(downloadId, downloadInfo.fileName)
+            } else {
+                val msg = "更新包校验失败：$failure，已取消安装"
+                AppLog.put("$msg\n文件：${downloadInfo.fileName}")
+                toastOnUi(msg)
+            }
         }
     }
 

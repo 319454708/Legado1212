@@ -101,9 +101,12 @@ import kotlinx.coroutines.withContext
 import splitties.views.bottomPadding
 import kotlin.coroutines.resume
 import androidx.core.graphics.drawable.toDrawable
+import io.legado.app.help.update.AppUpdate
+import io.legado.app.ui.about.UpdateDialog
 import io.legado.app.utils.StringUtils
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
+import kotlin.time.Duration.Companion.hours
 
 /**
  * 主界面
@@ -557,7 +560,16 @@ class MainActivity :
      */
     private suspend fun upVersion() = suspendCancellableCoroutine sc@{ block ->
         if (LocalConfig.versionCode == appInfo.versionCode) {
-            // 已关闭应用内在线更新检测：不再访问上游 GitHub Release，也不会提示下载其他版本（避免覆盖/装错包）
+            // 启动自动检查更新：24 小时最多一次，只查自有仓库 319454708/Legado1212 的 Release，只认当前安装包对应的 APK
+            if (LocalConfig.lastCheckUpdate + 24.hours.inWholeMilliseconds < System.currentTimeMillis()) {
+                AppUpdate.gitHubUpdate.check(lifecycleScope)
+                    .onSuccess {
+                        showDialogFragment(
+                            UpdateDialog(it),
+                        )
+                    }
+                LocalConfig.lastCheckUpdate = System.currentTimeMillis()
+            }
             block.resume(null)
             return@sc
         }

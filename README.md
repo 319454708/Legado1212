@@ -29,6 +29,7 @@
 5. **清理缓存防误触滑块**：书架等清理缓存入口需滑动确认后才执行。
 6. **发现页布局调整**：去掉排序按钮，原位置改为切换新版发现；右上角「三个点」改为「书源管理」直达入口。
 7. **书籍简介页**：加入书架后提供「离线缓存 → 阅读」的流程。
+8. **应用内更新检测（只认自有发布源）**：只查询本仓库 `319454708/Legado1212` 的 GitHub Release，不访问上游或官方仓库。主体版「阅读·Q」只匹配 `LegadoQ_v<版本>_public_arm64-v8a.apk`，共存版「阅读·Q1」只匹配 `LegadoQ1_v<版本>_public_arm64-v8a.apk`；源码 zip、私发包、通用包、armv7 包与草稿 Release 一律跳过。启动后 24 小时最多自动检查一次，也可在「关于」页手动点「检查更新」；新版本先比较版本号，确认更新后由用户点击下载，下载完成后再核对安装包包名与签名证书是否与当前应用一致，一致才打开安装；网络失败、超时或接口异常会给出明确提示，并引导到 [Releases 发布页](https://github.com/319454708/Legado1212/releases) 手动下载。
 
 ### 0.2 构建
 
@@ -38,8 +39,15 @@
 ```
 
 - 仅打包 `arm64-v8a`；需要 JDK 17 与 Android SDK。
-- 应用内在线更新检测已关闭（主体版 / 共存版均不联网检查、不弹更新提示），升级请手动下载对应安装包覆盖安装。
+- 应用内更新检测只查自有仓库 `319454708/Legado1212` 的 Release：主体版只匹配 `LegadoQ_` 开头的公开 APK，共存版只匹配 `LegadoQ1_` 开头的公开 APK，校验通过才提示更新；也可以直接到 [Releases 发布页](https://github.com/319454708/Legado1212/releases) 手动下载对应安装包覆盖安装。
 - 签名：默认使用上游仓库自带的公开测试签名 `.github/workflows/legado.jks`；也可用 Gradle 属性 `RELEASE_STORE_FILE` 等指定自己的签名。
+
+### 0.3 上游基线与改动记录
+
+- 上游基线：`Suml-1/Legado_Max` 提交 `f89243f4b1ebb7b6713d22eb8fb18259054e72db`（2026-12-23），仓库里用附注标签 `upstream-base-f89243f` 标记，可随时 `git diff upstream-base-f89243f..main` 查看全部差异。
+- 相对上游改动清单：[docs/upstream-sync/legado-q-changes-vs-upstream.md](docs/upstream-sync/legado-q-changes-vs-upstream.md)（按功能分类，说明为什么改、改了哪些行为）。
+- 相对上游差异补丁：[docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch](docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch)。
+- 同步上游的操作流程与「不得覆盖」清单：[docs/upstream-sync/README.md](docs/upstream-sync/README.md)。以后上游 Max 更新时按清单迁移合并，不覆盖段评改造、菜单新增项、只认自有 Release 的更新检测以及主体版 / 共存版差异。
 
 ---
 
@@ -175,15 +183,15 @@
 
 ## 5. 版本与安装包
 
-同一份源码会构建出三个 product flavor，**包名不同、可共存**。安装前请确认自己下载的是哪一版：
+同一份源码可构建出多个 product flavor，**包名不同、可共存**。阅读·Q 正式发布只出下面两个 flavor 的 arm64-v8a Release 包：
 
-| Flavor      | 包名                    | 说明                                 |
-| ----------- | ----------------------- | ------------------------------------ |
-| `appLegacy` | `io.legado.app`         | 与原版同包名，可覆盖安装原版         |
-| `appMax`    | `io.legado.app.yuedu`   | **主开发目标**，与原版共存，互不覆盖 |
-| `appS`      | `io.legado.app.yuedu.a` | 另一个共存包名                       |
+| Flavor   | 应用名   | 包名（Release）                        | 说明                                     |
+| -------- | -------- | -------------------------------------- | ---------------------------------------- |
+| `appMax` | 阅读·Q   | `io.legado.app.yuedu.q.release`        | 主体版，**主发布包**                     |
+| `appS`   | 阅读·Q1  | `io.legado.app.yuedu.q1.release`       | 共存版，与主体版包名不同，可同时安装     |
 
-- 官方发布包覆盖 `appMax`（Debug / Release）、`appS`（Release）、`appLegacy`（Release）。
+- 每次发布的 Release 只附带：主体版 APK、共存版 APK、以及对应源码 zip（`LegadoQ_v<版本>_source.zip`）。
+- 两个包使用同一签名，包名互不相同，可分别覆盖安装各自的旧版本，互不影响。
 - Debug 包会追加包名后缀与版本后缀，与 Release 包可同时安装，便于对比测试。
 
 ---
@@ -204,7 +212,7 @@
 
 ### 6.2 获取安装包
 
-- **正式发布包**：从本仓库的 Releases 页面下载，按上一节的包名选择所需 flavor；Gitee 镜像同步发布。
+- **正式发布包**：从本仓库的 Releases 页面（<https://github.com/319454708/Legado1212/releases>）下载，主体版选 `LegadoQ_` 开头的 APK，共存版选 `LegadoQ1_` 开头的 APK。
 - **自行构建**：构建环境、flavor 选择与验证命令见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [`docs/project-rules/build-commands.md`](docs/project-rules/build-commands.md)。
 - 安装包请只从上述可信来源获取；第三方二次打包的版本可能被篡改。
 
@@ -361,4 +369,5 @@
 | Web API    | [api.md](api.md)                                             | Web 方式与 Content Provider 方式接口说明             |
 | MCP 接口   | [docs/MCP_API.md](docs/MCP_API.md)                           | MCP 服务的工具清单与语义约定                         |
 | 更新日志   | [updateLog.md](app/src/main/assets/web/help/md/updateLog.md) | 版本变更记录                                         |
+| 上游基线   | [docs/upstream-sync/](docs/upstream-sync/README.md)          | 上游基线提交、相对上游改动清单、差异补丁与同步流程   |
 | 应用内帮助 | [appHelp.md](app/src/main/assets/web/help/md/appHelp.md)     | 面向使用者的功能说明                                 |
