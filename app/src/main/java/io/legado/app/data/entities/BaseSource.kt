@@ -177,7 +177,7 @@ interface BaseSource : JsHttpExtensions {
             try {
                 return AES(key).decryptStr(cache)
             } catch (e: Exception) {
-                // 兼容升级前用设备原始 ANDROID_ID 加密的历史登录信息：解密成功后按固定ID重新加密迁移
+                // 兼容升级前用设备原始 ANDROID_ID 加密的历史登录信息：解密成功后按当前设备派生 ID 重新加密迁移
                 val realId = AppConst.realAndroidId
                 if (realId == AppConst.androidId || realId.length < 16) throw e
                 val plain = AES(realId.encodeToByteArray(0, 16)).decryptStr(cache)

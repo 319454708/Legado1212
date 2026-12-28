@@ -53,18 +53,18 @@ git apply --stat docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch
      - 目录坍缩保护（`ChapterListGuard.kt` 及 `BookChapterList` / `JsSourceBook` 接入点）；
      - 只认自有仓库 Release 的更新检测（`AppUpdateGitHub.kt`、`UpdateApkVerifier.kt`、`DownloadService.kt` 校验钩子、关于页与 24 小时节流入口），**不得改回上游访问官方 Release / Gitee 的逻辑**；
      - 主体版 / 共存版差异（`app/build.gradle` 的 flavor、包名、应用名、签名、版本号规则、`google-services.json` 配置项）；
-     - 稳定用户 ID 派生（`AppConst.kt`，不得重新引入固定 ID 注入）；
+     - 稳定用户 ID 派生（`AppConst.kt`，必须按本机 ANDROID_ID 哈希派生，不得改成写死某个用户 ID）；
      - 清理缓存的滑块确认及各处接入点。
 5. **合并后逐项核对功能未丢**：
    - 对照清单第 1~6 节抽查：书架菜单 12 个原版图标 + 右侧「日志」「正文校验」（无「评论清理」项）；发现页无排序按钮、原位置是切换新版发现、三点位置是书源管理、分组按钮不变；简介页三按钮「加入书架 → 离线缓存 → 阅读」；清理缓存滑块确认；正文校验页开关与内置规则；目录坍缩保护；更新检测只出现自有仓库地址并按包名区分 `LegadoQ_` / `LegadoQ1_`；
-   - 全仓（含文档、补丁、提交历史）搜不到那串固定用户 ID，也没有 `FIXED_USER_ID` / `fixedUserId`；
+   - 全仓（含文档、补丁、提交历史）不出现写死的用户 ID 字面量，也没有 `FIXED_USER_ID` / `fixedUserId` 之类的注入配置；
    - `local.properties` 只有 `sdk.dir`，没有签名密钥、令牌、私人书源入库；`LICENSE`（GPL-3.0）与 README 里的原作者署名、上游链接仍在。
 6. **重编两个包**（仅 arm64-v8a；versionName 精确到小时 `yy.MMddHH`，versionCode 精确到分钟 `yyDDDHHmm`，同一小时内两个 flavor 的 versionName 可能相同，但 versionCode 不同、互不影响）：
    ```bash
    ./gradlew :app:assembleAppMaxRelease   # 主体版「阅读·Q」 io.legado.app.yuedu.q.release
    ./gradlew :app:assembleAppSRelease     # 共存版「阅读·Q1」 io.legado.app.yuedu.q1.release
    ```
-   核对包名、应用名、versionName / versionCode、两包签名一致，解包 dex 搜不到固定 ID。
+   核对包名、应用名、versionName / versionCode、两包签名一致，解包 dex 里不出现写死的用户 ID。
 7. **更新记录**：
    - 把新基线的完整提交 SHA 写进本文件，并新增 `upstream-base-<新短哈希>` 标签（指向上游新提交，附注说明基线时间与本次同步内容），旧标签保留；
    - 更新 `legado-q-changes-vs-upstream.md`（清单）与 `patch/legado-q_vs_upstream-<新短哈希>.patch`；

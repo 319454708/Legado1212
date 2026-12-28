@@ -59,7 +59,7 @@ object AppConst {
 
     /** 设备原始 ANDROID_ID，仅用于兼容旧版用真实 ID 加密的历史数据解密，不对外暴露 */
     val realAndroidId: String by lazy {
-        Settings.System.getString(appCtx.contentResolver, Settings.Secure.ANDROID_ID) ?: "null"
+        Settings.Secure.getString(appCtx.contentResolver, Settings.Secure.ANDROID_ID) ?: "null"
     }
 
     /**
@@ -84,7 +84,7 @@ object AppConst {
     }
 
     /**
-     * 当前用户 ID：所有设备统一按各自的 ANDROID_ID 派生稳定 ID，没有任何固定 ID。
+     * 当前用户 ID：每台设备按各自的 ANDROID_ID 派生稳定 ID（由本机计算，同一设备主体版与共存版一致）。
      * 书源 JS 通过 java.androidId()、默认临时用户、deviceId、AES 密钥、Web 服务 token 读到的都是它。
      */
     val androidId: String by lazy {

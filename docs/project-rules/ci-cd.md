@@ -14,7 +14,7 @@
 | `lint.yaml`            | Quick Lint and Compile | push / pull_request                                    | commit 规范(commitlint) + 编译 + spotless 格式检查(可选) + Android lint + 帮助文档映射校验                  |
 | `unit-test.yaml`       | Unit Test              | push / pull_request                                    | 单元测试                                                                                                    |
 | `build-onlyDebug.yaml` | Build Debug APK        | push / pull_request                                    | 构建 Debug APK                                                                                              |
-| `release.yml`          | Release Build 双包打包 | workflow_dispatch                                      | 手动触发，打双包发布（同样带自动生成的贡献者章节）                                                          |
+| `release.yml`          | Release Build 双包打包 | workflow_dispatch                                      | 手动触发，打双包发布（同样带自动生成的贡献者章节）（阅读·Q 已删除该 workflow，不再使用） |
 | `stale.yml`            | closeStaleIssue        | schedule / workflow_dispatch                           | 清理 stale issue                                                                                            |
 
 ## 发布说明（Release Notes）的组成
@@ -66,5 +66,5 @@ CI 里用到的检查工具分散在各 workflow 中，这里集中登记，方�
 ## 使用注意
 
 - workflow 文件以推送分支为准，本地改动后推到对应分支才会触发。
-- 涉及签名密钥的关键文件在 workflows 目录内，发布相关改动要核对 `release.yml` 与密钥引用。
+- 涉及签名密钥的关键文件在 workflows 目录内（`.github/workflows/legado.jks`），发布相关改动要核对密钥引用；上游遗留的 `release.yml` 已在阅读·Q 中删除（会打旧命名包并推送 Gitee）。
 - 新加 workflow 后在本表登记，保持索引与实际文件一致（与 project-rules 维护约定一致）。

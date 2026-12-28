@@ -111,14 +111,14 @@
 | ABI | 仅 `arm64-v8a` | 仅 `arm64-v8a` |
 
 - 版本号规则（`app/build.gradle`）：versionName = `"3." + releaseTime()`，`releaseTime` 格式 `yy.MMddHH`（GMT+8，精确到**小时**，如 `3.26.122808`）；versionCode = `releaseCode`，格式 `yyDDDHHmm`（GMT+8，精确到**分钟**，如 `263620802`）。所以两个 flavor 在同一小时内先后编译时 versionName 会相同、但 versionCode（提交给系统的升级依据）不同；应用内更新只按各自包名前缀匹配自己的附件（`LegadoQ_` / `LegadoQ1_`），两者互不影响。
-- **独立用户 ID**（原固定 ID 注入逻辑已移除，commit `9a4de46`）：`AppConst.androidId` 由本机 ANDROID_ID 做不可逆哈希 `sha256("legado-q:<ANDROID_ID>").take(16)`；同一设备主体版和共存版读到**同一个 16 位 ID**（书源 JS `java.androidId()`、默认临时用户、`deviceId`、登录信息 AES 密钥、Web 服务 token、阅读记录、MCP 都读它）；不同设备各不相同；卸载重装不变；取不到 ANDROID_ID 时退回本地持久化的随机 16 位 ID。代码里没有任何固定 ID。
+- **稳定设备用户 ID**（原注入式写法已移除，commit `9a4de46`）：`AppConst.androidId` 由本机 ANDROID_ID 做不可逆哈希 `sha256("legado-q:<ANDROID_ID>").take(16)`；同一设备主体版和共存版读到**同一个 16 位 ID**（书源 JS `java.androidId()`、默认临时用户、`deviceId`、登录信息 AES 密钥、Web 服务 token、阅读记录、MCP 都读它）；不同设备各不相同；卸载重装不变；取不到 ANDROID_ID 时退回本地持久化的随机 16 位 ID。代码里不写死任何用户 ID；读取 ANDROID_ID 统一用 `Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)`。
 - `google-services.json` 补充了 q / q1 两个 release/debug 包名的配置项（同一 Firebase 项目）。
 
 ---
 
 ## 5. 安全与合规处理
 
-- **无固定 ID 注入**：原固定 ID 注入逻辑已清除（commit `9a4de46`）；`BuildConfig.FIXED_USER_ID`、`fixedUserId`、`local.properties` 的 `legado.fixedUserId` 均已移除；当前源码、git 历史、公开的两包与源码 zip 中都搜不到那串固定 ID。
+- **无写死用户 ID**：原注入逻辑已清除（commit `9a4de46`）；`BuildConfig.FIXED_USER_ID`、`fixedUserId`、`local.properties` 的 `legado.fixedUserId` 均已移除；当前源码、git 历史、公开的两包与源码 zip 中都不出现写死的用户 ID 字面量。
 - **开源许可**：保留 GPL-3.0 `LICENSE`；README 保留「基于阅读 Max（Suml-1/Legado_Max）二次修改」、原作者（gedoor、lyc/Sigma、Suml-1）署名及上游链接；更新日志、帮助文档保留。
 - **不上传敏感内容**：`local.properties` 只有 `sdk.dir`，已 gitignore；不上传签名密钥、密码、令牌、私人书源或账号；签名用上游仓库自带的公开测试签名 `.github/workflows/legado.jks`（或本机 Gradle 属性指定）。
 - **历史登录信息兼容**：`BaseSource.kt` 读取旧加密登录信息失败时，会用设备原始 ANDROID_ID 解密后按新密钥重新加密迁移；原始 ID 只用于兼容解密，不对外暴露。
