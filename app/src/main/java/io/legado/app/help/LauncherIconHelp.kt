@@ -30,7 +30,8 @@ object LauncherIconHelp {
         ComponentName(appCtx, Launcher10::class.java.name),
         ComponentName(appCtx, Launcher11::class.java.name),
         ComponentName(appCtx, Launcher12::class.java.name),
-        ComponentName(appCtx, Launcher13::class.java.name)
+        ComponentName(appCtx, Launcher13::class.java.name),
+        ComponentName(appCtx, Launcher14::class.java.name)
     )
 
     private val welcomeComponent = ComponentName(appCtx, WelcomeActivity::class.java.name)

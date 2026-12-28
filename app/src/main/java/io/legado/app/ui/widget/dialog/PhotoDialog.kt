@@ -24,11 +24,17 @@ import io.legado.app.utils.viewbindingdelegate.viewBinding
  */
 class PhotoDialog() : BaseDialogFragment(R.layout.dialog_photo_view) {
 
-    constructor(src: String, sourceOrigin: String? = null, isBook: Boolean = false) : this() {
+    constructor(
+        src: String,
+        sourceOrigin: String? = null,
+        isBook: Boolean = false,
+        fitScreen: Boolean = false
+    ) : this() {
         arguments = Bundle().apply {
             putString("src", src)
             putString("sourceOrigin", sourceOrigin)
             putBoolean("isBook", isBook)
+            putBoolean("fitScreen", fitScreen)
         }
     }
 
@@ -43,6 +49,8 @@ class PhotoDialog() : BaseDialogFragment(R.layout.dialog_photo_view) {
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         val arguments = arguments ?: return
         val src = arguments.getString("src") ?: return
+        // 封面大图查看：小图自动放大适配屏幕（双指缩放、双击缩放保持原样）
+        binding.photoView.autoFitUp = arguments.getBoolean("fitScreen")
         ImageProvider.get(src)?.let {
             binding.photoView.setImageBitmap(it)
             return

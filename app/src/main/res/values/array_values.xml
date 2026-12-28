@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
 
     <string-array name="icons">
+        <item>launcher14</item>
         <item>ic_launcher</item>
         <item>launcher1</item>
         <item>launcher2</item>

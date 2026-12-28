@@ -66,6 +66,9 @@ class PhotoView @JvmOverloads constructor(
     //缩放
     var isEnable = true
 
+    // 小图也自动放大到适配视图（仅封面大图查看开启），默认 false 保持原行为
+    var autoFitUp = false
+
     //旋转
     var isRotateEnable = false
     private var isInit = false
@@ -253,11 +256,17 @@ class PhotoView @JvmOverloads constructor(
         var sy = 1f
 
         // 缩放，默认不超过屏幕大小
-        if (imgW > w) {
+        if (autoFitUp && imgW > 0 && imgH > 0 && w > 0 && h > 0) {
+            // 封面大图查看：小图也等比放大到刚好适配屏幕（不裁剪、不变形）
             sx = w.toFloat() / imgW
-        }
-        if (imgH > h) {
             sy = h.toFloat() / imgH
+        } else {
+            if (imgW > w) {
+                sx = w.toFloat() / imgW
+            }
+            if (imgH > h) {
+                sy = h.toFloat() / imgH
+            }
         }
         val scale = if (sx < sy) sx else sy
         mBaseMatrix.reset()

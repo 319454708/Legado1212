@@ -3,6 +3,7 @@ package io.legado.app.ui.book.info
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -341,6 +342,7 @@ class BookInfoActivity :
             binding.ivCoverC.cardElevation = 0f
             binding.ivCoverC.setCardBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
+        fitCoverSize()
         binding.flAction.setBackgroundColor(bottomBackground)
         binding.flAction.applyNavigationBarPadding(withInitialPadding = true)
         // 底栏三颗胶囊（放入书架 / 离线缓存 / 阅读）的文字色由各自控件按底色自动配好，这里不再统一刷色
@@ -990,6 +992,35 @@ class BookInfoActivity :
         binding.tvTag?.text = getString(R.string.book_tag_s, text)
     }
 
+    /**
+     * 简介页封面窄屏自适应：
+     * 常规屏用布局默认宽度（竖屏 140dp / 横屏 210dp），屏幕过窄时按屏宽比例收缩，
+     * 高度由 CoverImageView 固定按宽 4:3 跟随（不拉伸变形）；
+     * 竖屏封面变大后，同步把顶部弧形背景的下沿对齐到封面底部，避免露底。
+     */
+    private fun fitCoverSize() {
+        val dm = resources.displayMetrics
+        val isLand = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val cover = binding.ivCover
+        val lp = cover.layoutParams ?: return
+        val baseWidth = if (isLand) 210.dpToPx() else 140.dpToPx()
+        // 竖屏封面上限为屏宽 46%；横屏左栏约占屏宽 40%，封面上限为屏宽 32%
+        val maxWidth = (dm.widthPixels * if (isLand) 0.32f else 0.46f).toInt()
+        val width = minOf(baseWidth, maxWidth).coerceAtLeast(72.dpToPx())
+        if (lp.width == width) return
+        lp.width = width
+        cover.layoutParams = lp // CoverImageView 会同步把高度设为 宽 * 4 / 3
+        if (!isLand) {
+            binding.arcView?.let { arc ->
+                val arcLp = arc.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
+                // 封面底部 = 高 + 卡片上下各 3dp 外边距；弧底比封面底部多留 1dp，与正文背景无缝衔接
+                val coverBottom = width * 4 / 3 + 6.dpToPx()
+                arcLp.topMargin = (coverBottom - 78.dpToPx() + 1.dpToPx()).coerceAtLeast(90.dpToPx())
+                arc.layoutParams = arcLp
+            }
+        }
+    }
+
     private fun initViewEvent() = binding.run {
         ivCover.setOnClickListener {
             viewModel.getBook()?.let {
@@ -1001,7 +1032,7 @@ class BookInfoActivity :
         ivCover.setOnLongClickListener {
             viewModel.getBook()?.let { book ->
                 BookCover.getDisplayCover(book)?.let { path ->
-                    showDialogFragment(PhotoDialog(path, isBook = true))
+                    showDialogFragment(PhotoDialog(path, isBook = true, fitScreen = true))
                 }
             }
             true

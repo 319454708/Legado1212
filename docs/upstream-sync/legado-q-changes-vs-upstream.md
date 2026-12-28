@@ -1,9 +1,9 @@
-# 阅读·Q 相对上游改动总清单（截至 2026-12-28 发布版）
+# 阅读·Q 相对上游改动总清单（截至 2026-12-29 发布版）
 
 - 上游基线：`Suml-1/Legado_Max` commit `f89243f4b1ebb7b6713d22eb8fb18259054e72db`（2026-12-23，`fix(分享导入): 分享规则源时由系统分享面板选择搜索或导入`）；仓库中标签 `upstream-base-f89243f` 指向该提交，可直接 `git diff upstream-base-f89243f..main` 查看全部差异
 - 本仓库：`319454708/Legado1212`
 - 差异补丁：`docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch`（`git diff upstream-base-f89243f..main`，不含补丁文件自身与构建产物）
-- 核对方式：逐个文件 `git diff` 对照上游 `f89243f4b1`，并在 2026-12-28 发布前复核了工作区全部改动
+- 核对方式：逐个文件 `git diff` 对照上游 `f89243f4b1`，并在 2026-12-28、2026-12-29 发布前复核了工作区全部改动
 - 同步上游时的底线：按本清单逐项迁移合并，**不得覆盖**下面列出的阅读·Q 既有改动（菜单新增项、段评/评论缓存控制、正文缓存防覆盖保护、目录坍缩保护、只认自有 Release 的更新检测、主体版/共存版差异化逻辑、滑块确认与发现页/简介页布局调整等）
 
 ---
@@ -28,6 +28,8 @@
 - 点 **离线缓存**：本地书提示无需缓存；网络书弹出 `BookCacheRangeDialog`，可选起止章节、显示已缓存/未缓存统计，确定后才 `CacheBook.start`；未加入书架只关弹窗不下载。
 - 菜单 **正文校验** 开关；「日志」与「正文校验」已对调，菜单末尾顺序为 `… → 清理缓存 → 日志 → 正文校验`。
 - 「清除缓存」由直接弹窗改为 **滑块确认** 弹窗。
+- 封面尺寸（2026-12-29）：竖屏 110×160dp → **140×200dp**，横屏 165×240dp → **210×300dp**（`CoverImageView` 高度恒按宽 4:3 渲染，竖屏实际约 140×187dp、横屏约 210×280dp，不拉伸变形）。窄屏在 `BookInfoActivity.fitCoverSize()` 里按屏宽比例收缩（竖屏上限屏宽 46%、横屏 32%，下限 72dp）；竖屏顶部弧形背景 `arc_view` 的 `layout_marginTop` 由 90dp 调到 116dp，并随封面底部同步对齐，封面变大后不露底。
+- 封面大图查看（2026-12-29）：长按简介页封面打开 `PhotoDialog` 时传 `fitScreen = true`，`PhotoView` 新增 `autoFitUp` 开关（默认 false）：开启后小图也等比放大到刚好适配屏幕，而不是按原尺寸显示；双指缩放、双击缩放上限（2.5×）等原逻辑不变。`activity_image_crop` 和其他 `PhotoDialog` 调用方不传该参数，行为与原来一致。
 
 ### 1.4 发现页（`res/menu/main_explore.xml`、`ExploreFragment.kt`、`ExploreShowActivity.kt`）
 - **删除排序按钮**：旧版排序图标及对应的排序状态同步逻辑一并去掉。
@@ -58,7 +60,12 @@
 - 顶栏新增评论缓存图标入口，打开段评扫描/清理弹窗。
 - 清理按钮全部走滑块确认。
 
-### 1.8 日志与其它界面细节
+### 1.8 切换图标新增「默认图标」（2026-12-29）
+- 涉及文件：`res/values/arrays.xml`（`icon_names`）、`res/values/array_values.xml`（`icons`）、`res/values/colors.xml`（`launcher_default_bg`）、`AndroidManifest.xml`、`ui/welcome/WelcomeActivity.kt`（`Launcher14`）、`help/LauncherIconHelp.kt`（`componentNames`）、`res/mipmap-*/launcher14.png`、`res/mipmap-anydpi-v26/launcher14.xml`、`res/drawable-*/ic_launcher_default_foreground.png`。
+- 「主题设置 → 切换图标」新增 **默认图标**（值 `launcher14`，紫发少女头像，自适应图标 = 纯色背景 `#FFA9CEED` + 前景图，另带 legacy 圆角方 `launcher14.png`），排在 `icon_names` / `icons` 数组第一位；原有 14 套图标（`ic_launcher`、`launcher1`~`launcher13`）全部保留、顺序不变。
+- 新增入口 `Launcher14 : WelcomeActivity()`（`android:enabled="false"`，`android:icon="@mipmap/launcher14"`），已加入 `LauncherIconHelp.componentNames`，切换逻辑与其它图标一致；`PreferKey.launcherIcon` 默认值未改（仍是 `ic_launcher`），需在列表里手动选择「默认图标」。主体版与共存版共用同一份资源，两边都生效。
+
+### 1.9 日志与其它界面细节
 - 日志条目样式更紧凑（`item_app_log.xml`：12sp、次级色）。
 - 空章节/取正文失败不再卡在「加载数据中」（`TextChapterLayout.kt` 兜底行、`TextPage.kt`/`ScrollPageDelegate.kt` 越界保护、`ReadBook.kt` 错误回退、`ContentEditDialog.kt` 健壮性）。
 - `data:` 内联成品图仍执行 `imageDecode` 规则副作用，修复番茄段评类书源点气泡无反应（`ImageUtils.kt`）。
@@ -161,6 +168,7 @@
    - `help/update/AppUpdateGitHub.kt`、`UpdateApkVerifier.kt`、`DownloadService.kt`（只认自有 Release + 包名/签名校验）
    - `help/book/SegmentCommentCache.kt`、`CommentCacheControl.kt`、`ContentCacheGuard.kt`、`ContentWordCount.kt`、`ChapterListGuard.kt`、`ui/widget/dialog/CommentCacheDialog.kt`、`ContentCompareDialog.kt`、`ui/book/info/BookCacheRangeDialog.kt`
    - `res/menu/main_bookshelf.xml`、`res/menu/main_explore.xml`、`res/menu/book_read.xml`、`res/menu/book_info.xml`、`res/xml/about.xml`、`res/xml/pref_config_other.xml`
+   - `ui/widget/image/PhotoView.kt`、`ui/widget/dialog/PhotoDialog.kt`（`autoFitUp`/`fitScreen` 封面大图自动放大）、`res/values/arrays.xml`、`res/values/array_values.xml`、`AndroidManifest.xml`、`ui/welcome/WelcomeActivity.kt`、`help/LauncherIconHelp.kt`（新增「默认图标」）
    - `BaseBookshelfFragment.kt`、`ReadBookActivity.kt`、`ReadBookViewModel.kt`、`ReadBook.kt`、`BookInfoActivity.kt`、`ExploreFragment.kt`、`ExploreShowActivity.kt`、`BookHelp.kt`、`CacheBook.kt`、`CacheManager.kt`、`ImageProvider.kt`、`ParagraphBubbleRenderer.kt`、`BookChapterList.kt`、`JsSourceBook.kt`、`BookContent.kt`、`LazyContentManager.kt`、`BaseService.kt`、`App.kt`、`LifecycleHelp.kt`、`CacheDao.kt`、`CacheManageScreen.kt`、`MySettingsCatalog.kt`、`MyFragment.kt`、`OtherConfigFragment.kt` 等（完整清单以补丁里的文件列表为准）
    - `constant/AppConst.kt`（稳定 ID 派生）、`constant/PreferKey.kt`、`help/config/AppConfig.kt`、`help/JsExtensions.kt`、`model/analyzeRule/*`、`model/webView/WebJsExtensions.kt`
 3. 合并完成后按 `docs/upstream-sync/README.md` 的核对清单逐项确认功能未丢，再重编主体版与共存版，更新本清单、补丁与基线标签。

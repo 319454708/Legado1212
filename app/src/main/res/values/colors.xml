@@ -165,4 +165,5 @@
     <color name="launcher_shelf_bg">#FFF3EEE3</color>
     <color name="launcher_ink_bg">#FFF4EFE4</color>
     <color name="launcher_seal_bg">#FFB23A2E</color>
+    <color name="launcher_default_bg">#FFA9CEED</color>
 </resources>

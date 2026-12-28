@@ -208,6 +208,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 图标14（默认图标） -->
+        <activity
+            android:name=".ui.welcome.Launcher14"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/launcher14">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <!-- 主界面 -->
         <activity
             android:name=".ui.main.MainActivity"
