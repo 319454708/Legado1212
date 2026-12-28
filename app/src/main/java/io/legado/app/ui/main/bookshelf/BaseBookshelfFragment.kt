@@ -28,7 +28,6 @@ import io.legado.app.ui.book.search.SearchActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.MainViewModel
-import io.legado.app.ui.widget.dialog.CommentCacheDialogFragment
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.utils.checkByIndex
@@ -135,7 +134,6 @@ abstract class BaseBookshelfFragment(layoutId: Int) :
 
             R.id.menu_import_bookshelf -> importBookshelfAlert(groupId)
             R.id.menu_content_cache_guard -> toggleContentCacheGuard(item)
-            R.id.menu_clear_comment_cache -> clearCommentCache()
             R.id.menu_log -> showDialogFragment<AppLogDialog>()
         }
     }
@@ -151,11 +149,6 @@ abstract class BaseBookshelfFragment(layoutId: Int) :
                 else R.string.content_cache_guard_off
             )
         )
-    }
-
-    /** 清理段评/章评/书评缓存：打开「先扫描、扫描完再清理」的段评缓存弹窗（只清段评类缓存，不触碰正文） */
-    private fun clearCommentCache() {
-        showDialogFragment<CommentCacheDialogFragment>()
     }
 
     /** 初始化书籍分组数据观察 */

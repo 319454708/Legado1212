@@ -108,16 +108,16 @@
         android:title="@string/clear_cache"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/menu_log"
+        android:title="@string/log"
+        app:showAsAction="never" />
+
     <!-- 正文缓存防覆盖校验开关（与「其它设置」、书架菜单同一偏好键 contentCacheGuard） -->
     <item
         android:id="@+id/menu_content_cache_guard"
         android:title="@string/content_cache_guard"
         android:checkable="true"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/menu_log"
-        android:title="@string/log"
         app:showAsAction="never" />
 
 </menu>

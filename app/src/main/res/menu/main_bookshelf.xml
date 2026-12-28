@@ -76,23 +76,17 @@
         android:title="@string/import_bookshelf"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/menu_log"
+        android:icon="@drawable/ic_cfg_about"
+        android:title="@string/log"
+        app:showAsAction="never" />
+
     <!-- 正文缓存防覆盖校验开关（与阅读页、简介页同一偏好键 contentCacheGuard，点击直接切换） -->
     <item
         android:id="@+id/menu_content_cache_guard"
         android:checkable="true"
         android:title="@string/content_cache_guard"
-        app:showAsAction="never" />
-
-    <!-- 清理段评/章评/书评缓存（只清段评类缓存，不动正文） -->
-    <item
-        android:id="@+id/menu_clear_comment_cache"
-        android:title="@string/comment_cache_clean"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/menu_log"
-        android:icon="@drawable/ic_cfg_about"
-        android:title="@string/log"
         app:showAsAction="never" />
 
 </menu>
