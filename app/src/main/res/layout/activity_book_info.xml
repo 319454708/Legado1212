@@ -561,10 +561,10 @@
              三颗都是胶囊：左「放入书架(删除书籍)」淡主题色胶囊、中「离线缓存」浅灰胶囊，两颗 wrap_content 紧贴文字
              （左右各 10dp 内边距），右「阅读」主题实心红胶囊 + 白字（宽度由两条 guideline 限定在 57.5%~95.74%）。
              三颗同高 42dp、圆角 21dp、字号 15sp、整行垂直居中；底栏上下留白 5dp（整体 52dp）。
-             参考图实测（1080px 宽）：删除书籍文字中心 170px=15.74%、离线缓存文字中心 449px=41.57%，
-             阅读胶囊 621~1034px=57.5%~95.74%（宽 38.24%）；左右留白均约 16dp。
-             离线缓存、阅读两颗的位置不变（中心百分比/两条 guideline）；「删除书籍」改为靠左锚在父布局 start（16dp），
-             右端约束到离线缓存 start 前（8dp）并允许收缩（constrainedWidth），窄屏/大字号下也不会压住离线缓存。
+             定位全部用约束、不写死百分比：「删除书籍」靠左锚在父布局 start（16dp，bias=0 钉死左边，不再居中漂移），右端约束到「阅读」start 前；
+             「离线缓存」夹在「删除书籍」end 与「阅读」start 之间、horizontal_bias=0.5，左右间距天然相等
+             （字体放大/缩小时「删除书籍」宽度变化，「离线缓存」仍保持居中，不再偏左）。
+             窄屏/大字号：三颗都 constrainedWidth + ellipsize=end，放不下时先收缩，不会重叠。
              底色、导航栏留白仍由代码里的 fl_action 统一处理 -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/fl_action"
@@ -608,7 +608,8 @@
                 app:capsuleStyle="accent"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/tv_cache"
+                app:layout_constraintEnd_toStartOf="@id/tv_read"
+                app:layout_constraintHorizontal_bias="0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:radius="21dp" />
@@ -618,6 +619,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
                 android:clickable="true"
+                android:ellipsize="end"
                 android:focusable="true"
                 android:gravity="center"
                 android:includeFontPadding="false"
@@ -627,10 +629,11 @@
                 android:text="@string/offline_cache"
                 android:textSize="15sp"
                 app:capsuleStyle="neutral"
+                app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.4157"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/tv_read"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@id/tv_shelf"
                 app:layout_constraintTop_toTopOf="parent"
                 app:radius="21dp" />
 
