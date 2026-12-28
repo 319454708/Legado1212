@@ -11776,7 +11776,7 @@ index 0000000..1b96e03
 +}
 diff --git a/docs/upstream-sync/README.md b/docs/upstream-sync/README.md
 new file mode 100644
-index 0000000..a6b696a
+index 0000000..32570db
 --- /dev/null
 +++ b/docs/upstream-sync/README.md
 @@ -0,0 +1,72 @@
@@ -11841,7 +11841,7 @@ index 0000000..a6b696a
 +   - 对照清单第 1~6 节抽查：书架菜单 12 个原版图标 + 右侧「正文校验」「评论清理」「日志」；发现页无排序按钮、原位置是切换新版发现、三点位置是书源管理、分组按钮不变；简介页三按钮「加入书架 → 离线缓存 → 阅读」；清理缓存滑块确认；正文校验页开关与内置规则；目录坍缩保护；更新检测只出现自有仓库地址并按包名区分 `LegadoQ_` / `LegadoQ1_`；
 +   - 全仓（含文档、补丁、提交历史）搜不到那串固定用户 ID，也没有 `FIXED_USER_ID` / `fixedUserId`；
 +   - `local.properties` 只有 `sdk.dir`，没有签名密钥、令牌、私人书源入库；`LICENSE`（GPL-3.0）与 README 里的原作者署名、上游链接仍在。
-+6. **重编两个包**（仅 arm64-v8a，两个 flavor 错开分钟编译让版本号不同）：
++6. **重编两个包**（仅 arm64-v8a；versionName 精确到小时 `yy.MMddHH`，versionCode 精确到分钟 `yyDDDHHmm`，同一小时内两个 flavor 的 versionName 可能相同，但 versionCode 不同、互不影响）：
 +   ```bash
 +   ./gradlew :app:assembleAppMaxRelease   # 主体版「阅读·Q」 io.legado.app.yuedu.q.release
 +   ./gradlew :app:assembleAppSRelease     # 共存版「阅读·Q1」 io.legado.app.yuedu.q1.release
@@ -11854,7 +11854,7 @@ index 0000000..a6b696a
 +8. **发布**：main 提交并推送 → 打版本标签 → 上传源码 zip 与两个公开 APK 到 `319454708/Legado1212` 的 GitHub Release（附件命名 `LegadoQ_v<版本>_public_arm64-v8a.apk`、`LegadoQ1_v<版本>_public_arm64-v8a.apk`、`LegadoQ_v<版本>_source.zip`）→ 用发布后的真实 Release 核对应用内更新检测能正确识别本包对应的新版本。
 diff --git a/docs/upstream-sync/legado-q-changes-vs-upstream.md b/docs/upstream-sync/legado-q-changes-vs-upstream.md
 new file mode 100644
-index 0000000..45e8645
+index 0000000..3027e3f
 --- /dev/null
 +++ b/docs/upstream-sync/legado-q-changes-vs-upstream.md
 @@ -0,0 +1,165 @@
@@ -11969,7 +11969,7 @@ index 0000000..45e8645
 +| 签名 | 同一签名，SHA-256 `93a28468b0f69e8d14c8a99ab45841cef902bbba3761bbfee02e67cba801563e` | 同左 |
 +| ABI | 仅 `arm64-v8a` | 仅 `arm64-v8a` |
 +
-+- 版本号规则（`app/build.gradle`）：versionName = `"3." + releaseTime()`，`releaseTime` 格式 `yy.MMddHH`（GMT+8，如 `3.26.122807`）；versionCode = `releaseCode`，格式 `yyDDDHHmm`（如 `2636207xx`，需大于上次 `263620448`）。两个 flavor 需错开分钟编译，避免版本号相同。
++- 版本号规则（`app/build.gradle`）：versionName = `"3." + releaseTime()`，`releaseTime` 格式 `yy.MMddHH`（GMT+8，精确到**小时**，如 `3.26.122808`）；versionCode = `releaseCode`，格式 `yyDDDHHmm`（GMT+8，精确到**分钟**，如 `263620802`）。所以两个 flavor 在同一小时内先后编译时 versionName 会相同、但 versionCode（提交给系统的升级依据）不同；应用内更新只按各自包名前缀匹配自己的附件（`LegadoQ_` / `LegadoQ1_`），两者互不影响。
 +- **独立用户 ID**（原固定 ID 注入逻辑已移除，commit `9a4de46`）：`AppConst.androidId` 由本机 ANDROID_ID 做不可逆哈希 `sha256("legado-q:<ANDROID_ID>").take(16)`；同一设备主体版和共存版读到**同一个 16 位 ID**（书源 JS `java.androidId()`、默认临时用户、`deviceId`、登录信息 AES 密钥、Web 服务 token、阅读记录、MCP 都读它）；不同设备各不相同；卸载重装不变；取不到 ANDROID_ID 时退回本地持久化的随机 16 位 ID。代码里没有任何固定 ID。
 +- `google-services.json` 补充了 q / q1 两个 release/debug 包名的配置项（同一 Firebase 项目）。
 +
