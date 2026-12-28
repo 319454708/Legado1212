@@ -1013,9 +1013,9 @@ class BookInfoActivity :
         if (!isLand) {
             binding.arcView?.let { arc ->
                 val arcLp = arc.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
-                // 封面底部 = 高 + 卡片上下各 3dp 外边距；弧底比封面底部多留 1dp，与正文背景无缝衔接
+                // 封面底部 = 高 + 卡片上下各 3dp 外边距；弧底比封面底部多留 15dp（与原版 110dp 封面时一致）
                 val coverBottom = width * 4 / 3 + 6.dpToPx()
-                arcLp.topMargin = (coverBottom - 78.dpToPx() + 1.dpToPx()).coerceAtLeast(90.dpToPx())
+                arcLp.topMargin = (coverBottom + 15.dpToPx() - 78.dpToPx()).coerceAtLeast(90.dpToPx())
                 arc.layoutParams = arcLp
             }
         }

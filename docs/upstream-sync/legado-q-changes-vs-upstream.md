@@ -28,7 +28,7 @@
 - 点 **离线缓存**：本地书提示无需缓存；网络书弹出 `BookCacheRangeDialog`，可选起止章节、显示已缓存/未缓存统计，确定后才 `CacheBook.start`；未加入书架只关弹窗不下载。
 - 菜单 **正文校验** 开关；「日志」与「正文校验」已对调，菜单末尾顺序为 `… → 清理缓存 → 日志 → 正文校验`。
 - 「清除缓存」由直接弹窗改为 **滑块确认** 弹窗。
-- 封面尺寸（2026-12-29）：竖屏 110×160dp → **140×200dp**，横屏 165×240dp → **210×300dp**（`CoverImageView` 高度恒按宽 4:3 渲染，竖屏实际约 140×187dp、横屏约 210×280dp，不拉伸变形）。窄屏在 `BookInfoActivity.fitCoverSize()` 里按屏宽比例收缩（竖屏上限屏宽 46%、横屏 32%，下限 72dp）；竖屏顶部弧形背景 `arc_view` 的 `layout_marginTop` 由 90dp 调到 116dp，并随封面底部同步对齐，封面变大后不露底。
+- 封面尺寸（2026-12-29）：竖屏 110×160dp → **140×200dp**，横屏 165×240dp → **210×300dp**（`CoverImageView` 高度恒按宽 4:3 渲染，竖屏实际约 140×187dp、横屏约 210×280dp，不拉伸变形）。窄屏在 `BookInfoActivity.fitCoverSize()` 里按屏宽比例收缩（竖屏上限屏宽 46%、横屏 32%，下限 72dp）；竖屏顶部弧形背景 `arc_view` 的 `layout_marginTop` 由 90dp 调到 130dp（封面底部到弧底保持原版约 15dp 留白），并随封面底部同步对齐，封面变大后不露底；`icon_names` 的 `values-zh` 翻译数组同步在首位补「默认图标」，避免中文环境下条目错位。
 - 封面大图查看（2026-12-29）：长按简介页封面打开 `PhotoDialog` 时传 `fitScreen = true`，`PhotoView` 新增 `autoFitUp` 开关（默认 false）：开启后小图也等比放大到刚好适配屏幕，而不是按原尺寸显示；双指缩放、双击缩放上限（2.5×）等原逻辑不变。`activity_image_crop` 和其他 `PhotoDialog` 调用方不传该参数，行为与原来一致。
 
 ### 1.4 发现页（`res/menu/main_explore.xml`、`ExploreFragment.kt`、`ExploreShowActivity.kt`）
