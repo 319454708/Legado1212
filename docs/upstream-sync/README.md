@@ -48,7 +48,7 @@ git apply --stat docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch
    - 上游新增/修改且与阅读·Q 无关的文件：可直接取上游版本；
    - 与阅读·Q 改动重叠的文件：以清单对应条目为约束逐块合并，**绝不整文件覆盖**，尤其不能覆盖：
      - 段评 / 章评 / 书评缓存控制（`SegmentCommentCache.kt`、`CommentCacheControl.kt`、`CommentCacheDialog.kt` 及 `CacheBook` / `BookHelp` / `ImageProvider` / `BaseService` / `App` / `LifecycleHelp` 里的接入点）；
-     - 书架菜单新增项（正文校验、评论清理、日志）、恢复后的 12 个原版图标，以及阅读页 / 简介页 / 发现页的布局调整；
+     - 书架菜单新增项（日志、正文校验，顺序为日志在上、正文校验在下；评论清理入口已从书架菜单移除，仅保留在缓存管理页）、恢复后的 12 个原版图标，以及阅读页 / 简介页 / 发现页的布局调整；
      - 正文缓存防覆盖保护与校验开关（`ContentCacheGuard.kt`、`ContentWordCount.kt`、`ContentCompareDialog.kt`、`BookCacheRangeDialog.kt` 及 `ReadBook*` / `BookContent` / `BookHelp` / `CacheBook` / `ContentEditDialog` 等接入点）；
      - 目录坍缩保护（`ChapterListGuard.kt` 及 `BookChapterList` / `JsSourceBook` 接入点）；
      - 只认自有仓库 Release 的更新检测（`AppUpdateGitHub.kt`、`UpdateApkVerifier.kt`、`DownloadService.kt` 校验钩子、关于页与 24 小时节流入口），**不得改回上游访问官方 Release / Gitee 的逻辑**；
@@ -56,7 +56,7 @@ git apply --stat docs/upstream-sync/patch/legado-q_vs_upstream-f89243f4b1.patch
      - 稳定用户 ID 派生（`AppConst.kt`，不得重新引入固定 ID 注入）；
      - 清理缓存的滑块确认及各处接入点。
 5. **合并后逐项核对功能未丢**：
-   - 对照清单第 1~6 节抽查：书架菜单 12 个原版图标 + 右侧「正文校验」「评论清理」「日志」；发现页无排序按钮、原位置是切换新版发现、三点位置是书源管理、分组按钮不变；简介页三按钮「加入书架 → 离线缓存 → 阅读」；清理缓存滑块确认；正文校验页开关与内置规则；目录坍缩保护；更新检测只出现自有仓库地址并按包名区分 `LegadoQ_` / `LegadoQ1_`；
+   - 对照清单第 1~6 节抽查：书架菜单 12 个原版图标 + 右侧「日志」「正文校验」（无「评论清理」项）；发现页无排序按钮、原位置是切换新版发现、三点位置是书源管理、分组按钮不变；简介页三按钮「加入书架 → 离线缓存 → 阅读」；清理缓存滑块确认；正文校验页开关与内置规则；目录坍缩保护；更新检测只出现自有仓库地址并按包名区分 `LegadoQ_` / `LegadoQ1_`；
    - 全仓（含文档、补丁、提交历史）搜不到那串固定用户 ID，也没有 `FIXED_USER_ID` / `fixedUserId`；
    - `local.properties` 只有 `sdk.dir`，没有签名密钥、令牌、私人书源入库；`LICENSE`（GPL-3.0）与 README 里的原作者署名、上游链接仍在。
 6. **重编两个包**（仅 arm64-v8a；versionName 精确到小时 `yy.MMddHH`，versionCode 精确到分钟 `yyDDDHHmm`，同一小时内两个 flavor 的 versionName 可能相同，但 versionCode 不同、互不影响）：

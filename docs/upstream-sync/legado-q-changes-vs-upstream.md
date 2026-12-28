@@ -11,21 +11,22 @@
 ## 1. 菜单 / 界面新增或修改项
 
 ### 1.1 书架页右上角菜单（`res/menu/main_bookshelf.xml`、`BaseBookshelfFragment.kt`）
-- **正文校验**（`menu_content_cache_guard`）：可勾选项，点击直接切换 `AppConfig.contentCacheGuard`（不弹确认、不清缓存），并 toast「已开启/已关闭」。与阅读页、简介页、设置页共用同一个开关值。
-- **评论清理**（`menu_clear_comment_cache`）：打开「段评缓存」弹窗（`CommentCacheDialogFragment`），先扫描、再一键清理，只清段评/章评/书评类缓存。
-- **日志**（`menu_log`）：打开应用日志弹窗 `AppLogDialog`（上游原有，保留）。
-- **左侧原版 12 个菜单图标（已恢复）**：搜索 `ic_search`、更新目录 `ic_refresh_black_24dp`、添加本地 `ic_add`、网络导入 `ic_add`、添加网址 `ic_add_online`、书架管理 `ic_arrange`、缓存/下载 `ic_download_line`、分组管理 `ic_groups`、标签管理 `ic_bookmark`、布局 `ic_view_quilt`、导出 `ic_export`、导入 `ic_import`；日志 `ic_cfg_about`。右侧新增的「正文校验」「评论清理」保持无图标（可勾选项），与「日志」等新增入口全部保留、点击功能正常。
+- **日志**（`menu_log`）：打开应用日志弹窗 `AppLogDialog`（上游原有，保留）；排在「正文校验」上方。
+- **正文校验**（`menu_content_cache_guard`）：可勾选项，点击直接切换 `AppConfig.contentCacheGuard`（不弹确认、不清缓存），并 toast「已开启/已关闭」。与阅读页、简介页、设置页共用同一个开关值；位于菜单最后（「日志」下方）。
+- **评论清理入口已移除**：2026-12-28 起书架菜单不再有 `menu_clear_comment_cache`「评论清理」项，`BaseBookshelfFragment.kt` 里的点击处理与 `CommentCacheDialogFragment` import 一并删除。段评/章评/书评缓存的扫描清理入口仍保留在「存储管理 → 缓存管理」右上角段评图标（`CacheManageScreen.kt` → `CommentCacheDialog`），`CommentCacheDialogFragment`、`CommentCacheControl` 等缓存控制逻辑未删。
+- **左侧原版 12 个菜单图标（已恢复）**：搜索 `ic_search`、更新目录 `ic_refresh_black_24dp`、添加本地 `ic_add`、网络导入 `ic_add`、添加网址 `ic_add_online`、书架管理 `ic_arrange`、缓存/下载 `ic_download_line`、分组管理 `ic_groups`、标签管理 `ic_bookmark`、布局 `ic_view_quilt`、导出 `ic_export`、导入 `ic_import`；日志 `ic_cfg_about`。右侧「正文校验」保持无图标（可勾选项）。菜单末尾顺序：`… → 导入书籍 → 日志 → 正文校验`。
 
 ### 1.2 阅读页（`res/menu/book_read.xml`、`ReadBookActivity.kt`、`ReadBookViewModel.kt`）
-- 菜单新增 **正文校验** 开关（同 `contentCacheGuard`）。
+- 菜单新增 **正文校验** 开关（同 `contentCacheGuard`），位于菜单末尾「帮助」上方；「日志」与「正文校验」已对调，顺序为 `… → 高亮规则配置 → 日志 → 正文校验 → 帮助`。
 - 手动刷新不再清空当前屏幕显示「加载中」，新正文校验通过才替换；原逻辑见第 6 节。
 - 状态栏图标深浅修复：按背景图平均色判断深浅，纯白图不再溢出误判；「深色状态栏图标」开关打开时强制深色；换背景图、切换样式弹窗时立即刷新（`BaseReadBookActivity.kt`、`BitmapUtils.kt`）。
 - 段评气泡角标数字超过 99 时显示 **99+**（`ParagraphBubbleRenderer.kt`）。
 
 ### 1.3 书籍简介页（`BookInfoActivity.kt`、`activity_book_info.xml`、`layout-land/activity_book_info.xml`、`SoftCapsuleTextView.kt`、`BookCacheRangeDialog.kt`、`menu/book_info.xml`）
 - 底栏改为三个胶囊按钮 **加入书架 → 离线缓存 → 阅读**（阅读 pp 风格）：加入书架/删除书籍用淡主题色，离线缓存用浅灰，阅读用主题红实心；竖屏横屏两套布局同步改，文字颜色各自适配，删掉旧的统一刷色逻辑。
+- 竖屏底栏三按钮间距调整（2026-12-28，仅 `layout/activity_book_info.xml`，横屏 `layout-land` 只有两颗按钮未动）：「离线缓存」不再按固定百分比定位，改为夹在「删除书籍」end 与「阅读」start 之间、`horizontal_bias=0.5`，左右间距天然相等；「删除书籍」贴左（start 16dp、`bias=0`）与右侧 16dp 留白对称；三颗按钮均 `constrainedWidth` + `ellipsize=end`，窄屏/大字号先收缩不重叠；文字、颜色、高度、点击功能不变。
 - 点 **离线缓存**：本地书提示无需缓存；网络书弹出 `BookCacheRangeDialog`，可选起止章节、显示已缓存/未缓存统计，确定后才 `CacheBook.start`；未加入书架只关弹窗不下载。
-- 菜单 **正文校验** 开关。
+- 菜单 **正文校验** 开关；「日志」与「正文校验」已对调，菜单末尾顺序为 `… → 清理缓存 → 日志 → 正文校验`。
 - 「清除缓存」由直接弹窗改为 **滑块确认** 弹窗。
 
 ### 1.4 发现页（`res/menu/main_explore.xml`、`ExploreFragment.kt`、`ExploreShowActivity.kt`）
