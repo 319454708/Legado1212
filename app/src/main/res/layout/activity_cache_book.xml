@@ -24,8 +24,7 @@
         <io.legado.app.ui.widget.recycler.scroller.FastScrollerView
             android:id="@+id/fast_scroller"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingRight="6dp" />
+            android:layout_height="match_parent" />
 
     </FrameLayout>
 

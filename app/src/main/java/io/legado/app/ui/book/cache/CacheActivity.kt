@@ -282,8 +282,8 @@ class CacheActivity :
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
-        // 右侧竖向滚动条（列表区常显，书目不满一屏时自动隐藏）；底部同样留出系统导航条高度
-        binding.fastScroller.applyNavigationBarPadding()
+        // 右侧竖向滚动条（胶囊样式，滚动/拖拽时显示、停下淡出，不可滚动时不显示）；
+        // 底部避让（导航条/蓝线）由 FastScrollerView 自己处理
         binding.fastScroller.attachToRecyclerView(binding.recyclerView)
     }
 
