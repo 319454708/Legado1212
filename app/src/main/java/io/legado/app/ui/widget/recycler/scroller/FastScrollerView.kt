@@ -90,14 +90,33 @@ class FastScrollerView @JvmOverloads constructor(
             updateThumb()
         }
 
+    private val adapterDataObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onChanged() = updateThumb()
+        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = updateThumb()
+        override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) = updateThumb()
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = updateThumb()
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = updateThumb()
+        override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) = updateThumb()
+    }
+
+    private var observedAdapter: RecyclerView.Adapter<*>? = null
+
     fun attachToRecyclerView(recyclerView: RecyclerView) {
         detachFromRecyclerView()
         this.recyclerView = recyclerView
         recyclerView.addOnScrollListener(scrollListener)
         recyclerView.addOnLayoutChangeListener(layoutChangeListener)
+        recyclerView.adapter?.let {
+            it.registerAdapterDataObserver(adapterDataObserver)
+            observedAdapter = it
+        }
     }
 
     fun detachFromRecyclerView() {
+        observedAdapter?.let {
+            it.unregisterAdapterDataObserver(adapterDataObserver)
+        }
+        observedAdapter = null
         recyclerView?.let {
             it.removeOnScrollListener(scrollListener)
             it.removeOnLayoutChangeListener(layoutChangeListener)
@@ -241,7 +260,12 @@ class FastScrollerView @JvmOverloads constructor(
         val offset = rv.computeVerticalScrollOffset()
 
         if (range <= 0 || extent <= 0 || extent >= range) {
-            visibility = GONE
+            // 用 INVISIBLE 而不是 GONE：GONE 会让控件高度变 0，之后数据到齐或滑动回调
+            // 都会卡在下面的 viewHeight <= 0 直接 return，永远恢复不了可见。
+            // INVISIBLE 仍然占位、高度不为 0，可以正常恢复成 VISIBLE。
+            visibility = INVISIBLE
+            thumbHeight = 0
+            invalidate()
             return
         }
 
