@@ -410,7 +410,7 @@
     <string name="default_expand_first">默认展开第一组发现</string>
     <string name="threads_num">当前线程数 %s</string>
     <string name="thread_settings">线程设置</string>
-    <string name="thread_settings_s">更新、搜索、下载线程数分别设置</string>
+    <string name="thread_settings_s">更新、搜索、下载线程数与预下载章节数</string>
     <string name="update_thread_count">更新线程</string>
     <string name="search_thread_count">搜索线程</string>
     <string name="download_thread_count">下载线程</string>

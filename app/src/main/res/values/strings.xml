@@ -412,7 +412,7 @@
     <string name="default_expand_first">Default expand the first Discovery.</string>
     <string name="threads_num">Current threads %s</string>
     <string name="thread_settings">Thread settings</string>
-    <string name="thread_settings_s">Update, search and download thread counts</string>
+    <string name="thread_settings_s">Update, search and download thread counts and pre-download chapters</string>
     <string name="update_thread_count">Update threads</string>
     <string name="search_thread_count">Search threads</string>
     <string name="download_thread_count">Download threads</string>

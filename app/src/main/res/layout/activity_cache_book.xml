@@ -11,10 +11,22 @@
         android:layout_height="wrap_content"
         app:title="@string/offline_cache" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_view"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false" />
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false" />
+
+        <io.legado.app.ui.widget.recycler.scroller.FastScrollerView
+            android:id="@+id/fast_scroller"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingRight="6dp" />
+
+    </FrameLayout>
 
 </LinearLayout>

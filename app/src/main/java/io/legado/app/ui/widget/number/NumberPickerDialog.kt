@@ -13,6 +13,8 @@ class NumberPickerDialog(context: Context, private val isDecimalMode: Boolean = 
     private var maxValue: Int? = null
     private var minValue: Int? = null
     private var value: Int? = null
+    /** 为 null 时不改动 NumberPicker 默认行为（其它页面保持原样） */
+    private var wrapSelectorWheel: Boolean? = null
 
     init {
         builder.setView(R.layout.dialog_number_picker)
@@ -35,6 +37,15 @@ class NumberPickerDialog(context: Context, private val isDecimalMode: Boolean = 
 
     fun setValue(value: Int): NumberPickerDialog {
         this.value = value
+        return this
+    }
+
+    /**
+     * 可选：是否允许滚轮首尾循环。不调用则保持系统默认（循环）。
+     * 传 false 时滚到 1 / 上限即停，手输越界数字会被夹到范围内而不是绕回另一端。
+     */
+    fun setWrapSelectorWheel(wrap: Boolean): NumberPickerDialog {
+        wrapSelectorWheel = wrap
         return this
     }
 
@@ -66,6 +77,9 @@ class NumberPickerDialog(context: Context, private val isDecimalMode: Boolean = 
             }
             maxValue?.let {
                 np.maxValue = it
+            }
+            wrapSelectorWheel?.let {
+                np.wrapSelectorWheel = it
             }
             value?.let {
                 np.value = it

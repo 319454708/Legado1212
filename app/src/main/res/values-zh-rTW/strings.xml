@@ -340,7 +340,7 @@
     <string name="default_expand_first">預設展開第一組發現</string>
     <string name="threads_num">目前執行緒數 %s</string>
     <string name="thread_settings">執行緒設定</string>
-    <string name="thread_settings_s">更新、搜尋、下載執行緒數分開設定</string>
+    <string name="thread_settings_s">更新、搜尋、下載執行緒數與預下載章節數</string>
     <string name="update_thread_count">更新執行緒</string>
     <string name="search_thread_count">搜尋執行緒</string>
     <string name="download_thread_count">下載執行緒</string>

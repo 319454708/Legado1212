@@ -338,7 +338,7 @@
     <string name="default_expand_first">默認展開第一組發現</string>
     <string name="threads_num">當前線程數 %s</string>
     <string name="thread_settings">線程設定</string>
-    <string name="thread_settings_s">更新、搜尋、下載線程數分開設定</string>
+    <string name="thread_settings_s">更新、搜尋、下載線程數與預下載章節數</string>
     <string name="update_thread_count">更新線程</string>
     <string name="search_thread_count">搜尋線程</string>
     <string name="download_thread_count">下載線程</string>

@@ -1041,18 +1041,26 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val clickImgWay: String?
         get() = appCtx.getPrefString(PreferKey.clickImgWay)
 
-    // 预下载章节数量
+    // 预下载章节数量（范围 0–[AppConst.MAX_PRE_DOWNLOAD_NUM]，默认 0）
     var preDownloadNum
         get() = appCtx.getPrefInt(PreferKey.preDownloadNum, 0)
+            .coerceIn(0, AppConst.MAX_PRE_DOWNLOAD_NUM)
         set(value) {
-            appCtx.putPrefInt(PreferKey.preDownloadNum, value)
+            appCtx.putPrefInt(
+                PreferKey.preDownloadNum,
+                value.coerceIn(0, AppConst.MAX_PRE_DOWNLOAD_NUM)
+            )
         }
 
-    // 向前预下载章节数量
+    // 向前预下载章节数量（范围 0–[AppConst.MAX_PRE_DOWNLOAD_NUM]，默认 0）
     var backwardPreDownloadNum
         get() = appCtx.getPrefInt(PreferKey.backwardPreDownloadNum, 0)
+            .coerceIn(0, AppConst.MAX_PRE_DOWNLOAD_NUM)
         set(value) {
-            appCtx.putPrefInt(PreferKey.backwardPreDownloadNum, value)
+            appCtx.putPrefInt(
+                PreferKey.backwardPreDownloadNum,
+                value.coerceIn(0, AppConst.MAX_PRE_DOWNLOAD_NUM)
+            )
         }
 
     val syncBookProgress get() = appCtx.getPrefBoolean(PreferKey.syncBookProgress, true)

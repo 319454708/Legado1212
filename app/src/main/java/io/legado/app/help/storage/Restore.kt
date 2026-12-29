@@ -11,6 +11,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.legado.app.BuildConfig
 import io.legado.app.R
+import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.BookType
 import io.legado.app.constant.EventBus
@@ -702,7 +703,8 @@ object Restore {
                             }
 
                             else -> when (value) {
-                                is Int -> edit.putInt(key, value)
+                                // 线程数/预下载章节数按当前范围夹紧后再写入，避免旧备份带来越界值
+                                is Int -> edit.putInt(key, clampRestoredPrefInt(key, value))
                                 is Boolean -> edit.putBoolean(key, value)
                                 is Long -> edit.putLong(key, value)
                                 is Float -> edit.putFloat(key, value)
@@ -781,6 +783,16 @@ object Restore {
             progress(bookCacheFolderName)
             restoreBookCache(plan.dir.path)
         }
+    }
+
+    /** 恢复备份时对带范围限制的设置项夹紧（键不在表内时原样返回） */
+    private fun clampRestoredPrefInt(key: String, value: Int): Int = when (key) {
+        PreferKey.updateThreadCount -> value.coerceIn(1, AppConst.MAX_UPDATE_THREAD)
+        PreferKey.searchThreadCount -> value.coerceIn(1, AppConst.MAX_SEARCH_THREAD)
+        PreferKey.downloadThreadCount -> value.coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD)
+        PreferKey.preDownloadNum,
+        PreferKey.backwardPreDownloadNum -> value.coerceIn(0, AppConst.MAX_PRE_DOWNLOAD_NUM)
+        else -> value
     }
 
     /**

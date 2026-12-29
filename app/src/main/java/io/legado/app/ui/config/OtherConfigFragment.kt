@@ -82,8 +82,6 @@ class OtherConfigFragment : PreferenceFragment(),
         putPrefBoolean(PreferKey.processText, isProcessTextEnabled())
         addPreferencesFromResource(R.xml.pref_config_other)
         upPreferenceSummary(PreferKey.userAgent, AppConfig.userAgent)
-        upPreferenceSummary(PreferKey.preDownloadNum, AppConfig.preDownloadNum.toString())
-        upPreferenceSummary(PreferKey.backwardPreDownloadNum, AppConfig.backwardPreDownloadNum.toString())
         upPreferenceSummary(PreferKey.tocPartialLoadInterval, AppConfig.tocPartialLoadInterval.toString())
         upPreferenceSummary(PreferKey.webPort, AppConfig.webPort.toString())
         upWebServiceTokenSummary()
@@ -121,14 +119,6 @@ class OtherConfigFragment : PreferenceFragment(),
                 title = getString(R.string.select_book_folder)
                 mode = HandleFileContract.DIR_SYS
             }
-
-            PreferKey.preDownloadNum -> showNumberPicker(
-                getString(R.string.pre_download), 9999, 0, AppConfig.preDownloadNum
-            ) { AppConfig.preDownloadNum = it }
-
-            PreferKey.backwardPreDownloadNum -> showNumberPicker(
-                getString(R.string.backward_pre_download), 9999, 0, AppConfig.backwardPreDownloadNum
-            ) { AppConfig.backwardPreDownloadNum = it }
 
             PreferKey.tocPartialLoadInterval -> showNumberPicker(
                 getString(R.string.pt_toc_partial_load_interval), 60, 0, AppConfig.tocPartialLoadInterval
@@ -174,14 +164,6 @@ class OtherConfigFragment : PreferenceFragment(),
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         when (key) {
-            PreferKey.preDownloadNum -> {
-                upPreferenceSummary(key, AppConfig.preDownloadNum.toString())
-            }
-
-            PreferKey.backwardPreDownloadNum -> {
-                upPreferenceSummary(key, AppConfig.backwardPreDownloadNum.toString())
-            }
-
             PreferKey.tocPartialLoadInterval -> {
                 upPreferenceSummary(key, AppConfig.tocPartialLoadInterval.toString())
             }
@@ -266,12 +248,6 @@ class OtherConfigFragment : PreferenceFragment(),
     private fun upPreferenceSummary(preferenceKey: String, value: String?) {
         val preference = findPreference<Preference>(preferenceKey) ?: return
         when (preferenceKey) {
-            PreferKey.preDownloadNum -> preference.summary =
-                getString(R.string.pre_download_s, value)
-
-            PreferKey.backwardPreDownloadNum -> preference.summary =
-                getString(R.string.backward_pre_download_s, value)
-
             PreferKey.tocPartialLoadInterval -> preference.summary =
                 getString(R.string.ps_toc_partial_load_interval, value)
 

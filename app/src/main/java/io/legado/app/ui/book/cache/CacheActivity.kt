@@ -282,6 +282,14 @@ class CacheActivity :
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
+        // 右侧竖向滚动条（列表区常显，书目不满一屏时自动隐藏）；底部同样留出系统导航条高度
+        binding.fastScroller.applyNavigationBarPadding()
+        binding.fastScroller.attachToRecyclerView(binding.recyclerView)
+    }
+
+    override fun onDestroy() {
+        binding.fastScroller.detachFromRecyclerView()
+        super.onDestroy()
     }
 
     private fun initBookData() {

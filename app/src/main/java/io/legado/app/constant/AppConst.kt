@@ -26,12 +26,14 @@ object AppConst {
 
     const val MAX_THREAD = 9
 
-    /** 更新线程数上限（设置项范围 1–256） */
-    const val MAX_UPDATE_THREAD = 256
-    /** 搜索线程数上限（设置项范围 1–256） */
-    const val MAX_SEARCH_THREAD = 256
+    /** 更新线程数上限（设置项范围 1–999） */
+    const val MAX_UPDATE_THREAD = 999
+    /** 搜索线程数上限（设置项范围 1–999） */
+    const val MAX_SEARCH_THREAD = 999
     /** 下载线程数上限（设置项范围 1–8） */
     const val MAX_DOWNLOAD_THREAD = 8
+    /** 向后/向前预下载章节数上限（设置项范围 0–9999） */
+    const val MAX_PRE_DOWNLOAD_NUM = 9999
 
     const val DEFAULT_WEBDAV_ID = -1L
 

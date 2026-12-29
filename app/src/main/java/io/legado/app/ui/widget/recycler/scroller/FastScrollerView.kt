@@ -85,17 +85,32 @@ class FastScrollerView @JvmOverloads constructor(
         }
     }
 
-    fun attachToRecyclerView(recyclerView: RecyclerView) {
-        this.recyclerView = recyclerView
-        recyclerView.addOnScrollListener(scrollListener)
-        recyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+    private val layoutChangeListener =
+        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             updateThumb()
         }
+
+    fun attachToRecyclerView(recyclerView: RecyclerView) {
+        detachFromRecyclerView()
+        this.recyclerView = recyclerView
+        recyclerView.addOnScrollListener(scrollListener)
+        recyclerView.addOnLayoutChangeListener(layoutChangeListener)
     }
 
     fun detachFromRecyclerView() {
-        recyclerView?.removeOnScrollListener(scrollListener)
+        recyclerView?.let {
+            it.removeOnScrollListener(scrollListener)
+            it.removeOnLayoutChangeListener(layoutChangeListener)
+        }
         recyclerView = null
+        isDragging = false
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // 首次布局时 RecyclerView 的布局回调早于本控件拿到高度，这里补一次计算，
+        // 保证进入页面、列表数据到齐后滚动条立即按比例显示（不用先滑一下才出现）
+        updateThumb()
     }
 
     fun setThumbDrawable(drawable: Drawable) {

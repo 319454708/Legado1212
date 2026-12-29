@@ -22,19 +22,25 @@ import io.legado.app.ui.widget.components.AppPageTopBar
 import io.legado.app.ui.widget.components.AppScaffold
 import io.legado.app.ui.widget.components.settings.AppSettingsActionRow
 import io.legado.app.ui.widget.components.settings.AppSettingsPanel
-import io.legado.app.ui.widget.number.InputNumberDialog
+import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.utils.postEvent
 
 /**
- * 线程设置页（入口：我的 - 设置 - 线程设置）。
+ * 线程设置页（入口：我的 - 设置 - 线程设置），两张卡片：
  *
- * 三个独立线程数（样式与「我的」页设置卡片一致）：
+ * 卡片一：三个线程数（样式与「我的」页设置卡片一致）
  * - 更新线程：范围 1–[AppConst.MAX_UPDATE_THREAD]；
  * - 搜索线程：范围 1–[AppConst.MAX_SEARCH_THREAD]；
  * - 下载线程：范围 1–[AppConst.MAX_DOWNLOAD_THREAD]。
  *
- * 点击一行弹出数字输入弹窗：左边减号、中间数字（可直接删掉重输）、右边加号，点「确认」保存；
- * 超出范围的输入在确认时夹到范围内。保存后写入对应偏好键并发事件，让后台线程池按新值重建。
+ * 卡片二：预下载章节数（从「其它设置」挪来，键与默认值不变）
+ * - 向后预下载：范围 0–[AppConst.MAX_PRE_DOWNLOAD_NUM]；
+ * - 向前预下载：范围 0–[AppConst.MAX_PRE_DOWNLOAD_NUM]。
+ *
+ * 点击一行弹出滚轮数字选择弹窗（[NumberPickerDialog]）：上下滑动选数值，
+ * 点中间数字可直接删掉重输；点「取消」不保存，点「确认」才写入。
+ * 超出范围的输入由滚轮自身夹到范围内。保存后写入对应偏好键；线程数再发事件，
+ * 让后台线程池按新值重建。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,15 +49,22 @@ fun ThreadSettingsScreen(onBackClick: () -> Unit) {
     var updateCount by remember { mutableIntStateOf(AppConfig.updateThreadCount) }
     var searchCount by remember { mutableIntStateOf(AppConfig.searchThreadCount) }
     var downloadCount by remember { mutableIntStateOf(AppConfig.downloadThreadCount) }
+    var preDownloadCount by remember { mutableIntStateOf(AppConfig.preDownloadNum) }
+    var backwardPreDownloadCount by remember { mutableIntStateOf(AppConfig.backwardPreDownloadNum) }
 
-    fun showNumberInput(
+    fun showNumberPicker(
         titleRes: Int,
         current: Int,
+        minValue: Int,
         maxValue: Int,
         onConfirmed: (Int) -> Unit,
     ) {
-        InputNumberDialog(context, maxValue = maxValue, minValue = 1)
+        NumberPickerDialog(context)
             .setTitle(context.getString(titleRes))
+            .setMaxValue(maxValue)
+            .setMinValue(minValue)
+            // 滚到 1 / 上限即停，手输越界数字夹回范围内（不首尾循环）
+            .setWrapSelectorWheel(false)
             .setValue(current)
             .show { newValue -> onConfirmed(newValue) }
     }
@@ -83,9 +96,10 @@ fun ThreadSettingsScreen(onBackClick: () -> Unit) {
                         leadingIconRes = R.drawable.ic_update,
                         showDivider = true,
                         onClick = {
-                            showNumberInput(
+                            showNumberPicker(
                                 titleRes = R.string.update_thread_count,
                                 current = updateCount,
+                                minValue = 1,
                                 maxValue = AppConst.MAX_UPDATE_THREAD,
                             ) { value ->
                                 updateCount = value
@@ -100,9 +114,10 @@ fun ThreadSettingsScreen(onBackClick: () -> Unit) {
                         leadingIconRes = R.drawable.ic_search,
                         showDivider = true,
                         onClick = {
-                            showNumberInput(
+                            showNumberPicker(
                                 titleRes = R.string.search_thread_count,
                                 current = searchCount,
+                                minValue = 1,
                                 maxValue = AppConst.MAX_SEARCH_THREAD,
                             ) { value ->
                                 searchCount = value
@@ -117,14 +132,62 @@ fun ThreadSettingsScreen(onBackClick: () -> Unit) {
                         leadingIconRes = R.drawable.ic_download,
                         showDivider = false,
                         onClick = {
-                            showNumberInput(
+                            showNumberPicker(
                                 titleRes = R.string.download_thread_count,
                                 current = downloadCount,
+                                minValue = 1,
                                 maxValue = AppConst.MAX_DOWNLOAD_THREAD,
                             ) { value ->
                                 downloadCount = value
                                 AppConfig.downloadThreadCount = value
                                 postEvent(PreferKey.downloadThreadCount, "")
+                            }
+                        }
+                    )
+                }
+            }
+            item {
+                AppSettingsPanel(
+                    modifier = Modifier.padding(
+                        start = AppDimens.panelHorizontalPadding,
+                        top = AppDimens.panelSpacing,
+                        end = AppDimens.panelHorizontalPadding,
+                    )
+                ) {
+                    AppSettingsActionRow(
+                        title = stringResource(R.string.pre_download),
+                        summary = stringResource(R.string.pre_download_s, preDownloadCount.toString()),
+                        leadingIconRes = R.drawable.ic_skip_next,
+                        showDivider = true,
+                        onClick = {
+                            showNumberPicker(
+                                titleRes = R.string.pre_download,
+                                current = preDownloadCount,
+                                minValue = 0,
+                                maxValue = AppConst.MAX_PRE_DOWNLOAD_NUM,
+                            ) { value ->
+                                preDownloadCount = value
+                                AppConfig.preDownloadNum = value
+                            }
+                        }
+                    )
+                    AppSettingsActionRow(
+                        title = stringResource(R.string.backward_pre_download),
+                        summary = stringResource(
+                            R.string.backward_pre_download_s,
+                            backwardPreDownloadCount.toString()
+                        ),
+                        leadingIconRes = R.drawable.ic_skip_previous,
+                        showDivider = false,
+                        onClick = {
+                            showNumberPicker(
+                                titleRes = R.string.backward_pre_download,
+                                current = backwardPreDownloadCount,
+                                minValue = 0,
+                                maxValue = AppConst.MAX_PRE_DOWNLOAD_NUM,
+                            ) { value ->
+                                backwardPreDownloadCount = value
+                                AppConfig.backwardPreDownloadNum = value
                             }
                         }
                     )
