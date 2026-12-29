@@ -711,6 +711,23 @@ object Restore {
                         }
                     }
                 }
+                // 旧版备份只有一个「更新和搜索线程数」(threadCount)：备份里没有三个新线程键时，
+                // 用旧值回填更新/搜索/下载三项，保证旧备份恢复后线程设置照旧生效
+                if (map.containsKey(PreferKey.threadCount)
+                    && !map.containsKey(PreferKey.updateThreadCount)
+                    && !map.containsKey(PreferKey.searchThreadCount)
+                    && !map.containsKey(PreferKey.downloadThreadCount)
+                ) {
+                    val legacy = when (val legacyValue = map[PreferKey.threadCount]) {
+                        is Int -> legacyValue
+                        is Long -> legacyValue.toInt()
+                        is String -> legacyValue.toIntOrNull()
+                        else -> null
+                    }
+                    if (legacy != null && legacy > 0) {
+                        BackupConfig.putLegacyThreadCount(edit, legacy)
+                    }
+                }
                 edit.apply()
             }
             if (allowHighlightKeys) {

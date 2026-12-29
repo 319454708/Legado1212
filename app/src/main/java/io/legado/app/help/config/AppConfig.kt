@@ -61,6 +61,8 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.enableEInk, true)
             appCtx.putPrefString(PreferKey.themeMode, "1")
         }
+        // 旧版只有一个「更新和搜索线程数」(threadCount)：升级后旧值继承给三个新线程设置
+        migrateThreadCount()
     }
 
     /**
@@ -591,11 +593,100 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.enableReview, value)
         }
 
+    /**
+     * 旧版唯一的总线程数（更新/搜索/下载共用）。
+     *
+     * 界面已拆成 [updateThreadCount]/[searchThreadCount]/[downloadThreadCount] 三项，
+     * 这里仅保留作旧值兼容回退，以及「阅读页正文配图加载、WebView 池容量」这两个
+     * 明确不随三线程拆分的旧行为读取（保持原样）。
+     */
     var threadCount: Int
-        get() = appCtx.getPrefInt(PreferKey.threadCount, 16)
+        get() = appCtx.getPrefInt(PreferKey.threadCount, DEFAULT_UPDATE_THREAD_COUNT)
         set(value) {
             appCtx.putPrefInt(PreferKey.threadCount, value)
         }
+
+    /**
+     * 更新线程数：书架刷新/更新目录、章节分页与正文多页并发解析、书源校验、
+     * 定时自动任务、书源 JS 并发请求（`ajaxAll`/`ajaxTestAll`）。
+     *
+     * 新键未设置时回退读取旧总线程数 [PreferKey.threadCount]（旧备份/升级用户沿用旧值），
+     * 都未设置时默认 16；范围 1–[AppConst.MAX_UPDATE_THREAD]。
+     */
+    var updateThreadCount: Int
+        get() = appCtx.getPrefInt(
+            PreferKey.updateThreadCount,
+            appCtx.getPrefInt(PreferKey.threadCount, DEFAULT_UPDATE_THREAD_COUNT)
+        ).coerceIn(1, AppConst.MAX_UPDATE_THREAD)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.updateThreadCount, value.coerceIn(1, AppConst.MAX_UPDATE_THREAD))
+        }
+
+    /**
+     * 搜索线程数：搜索页搜索、换源/自动换源、换封面搜索、按书名作者匹配导入。
+     *
+     * 新键未设置时回退读取旧总线程数 [PreferKey.threadCount]，都未设置时默认 16；
+     * 范围 1–[AppConst.MAX_SEARCH_THREAD]。
+     */
+    var searchThreadCount: Int
+        get() = appCtx.getPrefInt(
+            PreferKey.searchThreadCount,
+            appCtx.getPrefInt(PreferKey.threadCount, DEFAULT_SEARCH_THREAD_COUNT)
+        ).coerceIn(1, AppConst.MAX_SEARCH_THREAD)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.searchThreadCount, value.coerceIn(1, AppConst.MAX_SEARCH_THREAD))
+        }
+
+    /**
+     * 下载线程数：离线缓存任务并发（缓存服务、书架更新后的自动预下载）。
+     *
+     * 新键未设置时回退读取旧总线程数 [PreferKey.threadCount]，都未设置时默认 8；
+     * 范围 1–[AppConst.MAX_DOWNLOAD_THREAD]。
+     */
+    var downloadThreadCount: Int
+        get() = appCtx.getPrefInt(
+            PreferKey.downloadThreadCount,
+            appCtx.getPrefInt(PreferKey.threadCount, DEFAULT_DOWNLOAD_THREAD_COUNT)
+        ).coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD)
+        set(value) {
+            appCtx.putPrefInt(PreferKey.downloadThreadCount, value.coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD))
+        }
+
+    /** 默认更新/搜索线程数（与旧版 threadCount 默认值一致） */
+    private const val DEFAULT_UPDATE_THREAD_COUNT = 16
+    private const val DEFAULT_SEARCH_THREAD_COUNT = 16
+
+    /** 默认下载线程数（旧版线程池上限为 [AppConst.MAX_THREAD]=9，取范围内的 8 贴近原有表现） */
+    private const val DEFAULT_DOWNLOAD_THREAD_COUNT = 8
+
+    /**
+     * 旧值继承：旧版只存了一个 threadCount（如用户设过 3），
+     * 升级后三个新键都没有值时，用旧值分别回填（按各自范围夹紧），不覆盖已经单独设过的新键。
+     * 旧键本身保留原值不删，方便回退和旧备份兼容。
+     */
+    private fun migrateThreadCount() {
+        val legacy = appCtx.getPrefInt(PreferKey.threadCount, -1)
+        if (legacy <= 0) return
+        val prefs = appCtx.defaultSharedPreferences
+        if (!prefs.contains(PreferKey.updateThreadCount)) {
+            appCtx.putPrefInt(
+                PreferKey.updateThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_UPDATE_THREAD)
+            )
+        }
+        if (!prefs.contains(PreferKey.searchThreadCount)) {
+            appCtx.putPrefInt(
+                PreferKey.searchThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_SEARCH_THREAD)
+            )
+        }
+        if (!prefs.contains(PreferKey.downloadThreadCount)) {
+            appCtx.putPrefInt(
+                PreferKey.downloadThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD)
+            )
+        }
+    }
 
     /**
      * 缓存并发率，格式与书源 concurrentRate 一致：

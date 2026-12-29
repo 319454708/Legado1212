@@ -150,7 +150,7 @@ object BookChapterList {
                         delayBeforeNextTocPage(bookSource)
                         emit(urlStr)
                     }
-                }.mapAsync(if (AppConfig.isTocPartialLoad) 1 else AppConfig.threadCount) { urlStr ->
+                }.mapAsync(if (AppConfig.isTocPartialLoad) 1 else AppConfig.updateThreadCount) { urlStr ->
                     val analyzeUrl = AnalyzeUrl(
                         mUrl = urlStr,
                         source = bookSource,
@@ -395,7 +395,7 @@ object BookChapterList {
                         delayBeforeNextTocPage(bookSource)
                         emit(urlStr)
                     }
-                }.mapAsync(if (AppConfig.isTocPartialLoad) 1 else AppConfig.threadCount) { urlStr ->
+                }.mapAsync(if (AppConfig.isTocPartialLoad) 1 else AppConfig.updateThreadCount) { urlStr ->
                     val analyzeUrl = AnalyzeUrl(
                         mUrl = urlStr,
                         source = bookSource,

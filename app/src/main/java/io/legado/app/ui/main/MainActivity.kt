@@ -843,8 +843,15 @@ class MainActivity :
                 }
             }
         }
+        // 线程数变更：更新线程重建更新池，下载线程重建自动预下载池（旧的 threadCount 事件保留兼容）
         observeEvent<String>(PreferKey.threadCount) {
             viewModel.upPool()
+        }
+        observeEvent<String>(PreferKey.updateThreadCount) {
+            viewModel.upPool()
+        }
+        observeEvent<String>(PreferKey.downloadThreadCount) {
+            viewModel.upDownloadPool()
         }
         // 底栏配置变更时，重新应用底栏配置
         observeEvent<Boolean>(EventBus.NAVIGATION_BAR_CHANGED) { isNightMode ->

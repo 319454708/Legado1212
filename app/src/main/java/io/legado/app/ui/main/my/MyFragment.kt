@@ -26,6 +26,7 @@ import io.legado.app.ui.book.toc.rule.TxtTocRuleActivity
 import io.legado.app.ui.config.ConfigActivity
 import io.legado.app.ui.config.ContentGuardSkipRuleActivity
 import io.legado.app.ui.config.ConfigTag
+import io.legado.app.ui.config.ThreadSettingsActivity
 import io.legado.app.ui.debug.DebugToolsActivity
 import io.legado.app.ui.dict.rule.DictRuleActivity
 import io.legado.app.ui.main.MainActivity
@@ -227,6 +228,8 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
             "theme_setting" -> startActivity<ConfigActivity> {
                 putExtra("configTag", ConfigTag.THEME_CONFIG)
             }
+
+            "threadSetting" -> startActivity<ThreadSettingsActivity>()
 
             "readRecord" -> startActivity<ReadRecordActivity>()
             "storageManage" -> startActivity<StorageManageActivity>()

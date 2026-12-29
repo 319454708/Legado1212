@@ -376,6 +376,11 @@
             android:name=".ui.config.ContentGuardSkipRuleActivity"
             android:launchMode="singleTop"
             android:screenOrientation="behind" />
+        <!-- 线程设置（更新/搜索/下载线程数） -->
+        <activity
+            android:name=".ui.config.ThreadSettingsActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="behind" />
         <!-- 书籍管理 -->
         <activity
             android:name=".ui.book.manage.BookshelfManageActivity"

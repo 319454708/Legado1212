@@ -50,9 +50,14 @@ import io.legado.app.model.RuleUpdate
 import io.legado.app.model.SourceCallBack
 
 class MainViewModel(application: Application) : BaseViewModel(application) {
-    private var threadCount = AppConfig.threadCount
-    private var poolSize = min(threadCount, AppConst.MAX_THREAD)
-    private var upTocPool = Executors.newFixedThreadPool(poolSize).asCoroutineDispatcher()
+    // 更新线程池：书架刷新/更新目录用「更新线程数」
+    private var updateThreadCount = AppConfig.updateThreadCount
+    private var updatePoolSize = min(updateThreadCount, AppConst.MAX_THREAD)
+    private var upTocPool = Executors.newFixedThreadPool(updatePoolSize).asCoroutineDispatcher()
+    // 下载线程池：书架更新后的自动预下载单独用「下载线程数」，不再和更新线程抢同一个池
+    private var downloadThreadCount = AppConfig.downloadThreadCount
+    private var downloadPoolSize = min(downloadThreadCount, AppConst.MAX_THREAD)
+    private var downloadPool = Executors.newFixedThreadPool(downloadPoolSize).asCoroutineDispatcher()
     private val waitUpTocBooks = LinkedList<String>()
     private val onUpTocBooks = ConcurrentHashMap.newKeySet<String>()
     private val eventListenerSource = ConcurrentHashMap<BookSource, Boolean>()
@@ -82,20 +87,37 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
     override fun onCleared() {
         super.onCleared()
         upTocPool.close()
+        downloadPool.close()
     }
 
+    /** 「更新线程数」变更后重建更新线程池（更新任务进行中时不打断，下次更新启动时生效） */
     fun upPool() {
-        threadCount = AppConfig.threadCount
-        if (upTocJob?.isActive == true || cacheBookJob?.isActive == true) {
+        updateThreadCount = AppConfig.updateThreadCount
+        if (upTocJob?.isActive == true) {
             return
         }
-        val newPoolSize = min(threadCount, AppConst.MAX_THREAD)
-        if (poolSize == newPoolSize) {
+        val newPoolSize = min(updateThreadCount, AppConst.MAX_THREAD)
+        if (updatePoolSize == newPoolSize) {
             return
         }
-        poolSize = newPoolSize
+        updatePoolSize = newPoolSize
         upTocPool.close()
-        upTocPool = Executors.newFixedThreadPool(poolSize).asCoroutineDispatcher()
+        upTocPool = Executors.newFixedThreadPool(updatePoolSize).asCoroutineDispatcher()
+    }
+
+    /** 「下载线程数」变更后重建自动预下载线程池（预下载进行中时不打断，下次预下载启动时生效） */
+    fun upDownloadPool() {
+        downloadThreadCount = AppConfig.downloadThreadCount
+        if (cacheBookJob?.isActive == true) {
+            return
+        }
+        val newPoolSize = min(downloadThreadCount, AppConst.MAX_THREAD)
+        if (downloadPoolSize == newPoolSize) {
+            return
+        }
+        downloadPoolSize = newPoolSize
+        downloadPool.close()
+        downloadPool = Executors.newFixedThreadPool(downloadPoolSize).asCoroutineDispatcher()
     }
 
     fun isUpdate(bookUrl: String): Boolean {
@@ -146,7 +168,7 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
             logUpdate("📚 更新队列：新增 ${addedBooks.size} 本书到更新队列，当前队列总数：${waitUpTocBooks.size}")
         }
         if (upTocJob == null) {
-            logUpdate("🚀 更新启动：开始处理更新队列，并发数：$threadCount")
+            logUpdate("🚀 更新启动：开始处理更新队列，并发数：$updateThreadCount")
             startUpTocJob()
         }
     }
@@ -159,7 +181,7 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
                 while (true) {
                     emit(waitUpTocBooks.poll() ?: break)
                 }
-            }.onEachParallel(threadCount) {
+            }.onEachParallel(updateThreadCount) {
                 onUpTocBooks.add(it)
                 postEvent(EventBus.UP_BOOKSHELF, it)
                 updateToc(it)
@@ -284,7 +306,9 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
         eventListenerSource.clear()
         if (AppConfig.preDownloadNum == 0) return
         cacheBookJob?.cancel()
-        cacheBookJob = viewModelScope.launch(upTocPool) {
+        // 预下载用独立的下载线程池，并取最新的「下载线程数」
+        upDownloadPool()
+        cacheBookJob = viewModelScope.launch(downloadPool) {
             launch {
                 while (isActive && CacheBook.isRun) {
                     val isOnUpTocBooksEmpty = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -302,7 +326,7 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
                     delay(1000)
                 }
             }
-            CacheBook.startProcessJob(upTocPool)
+            CacheBook.startProcessJob(downloadPool)
         }
     }
 

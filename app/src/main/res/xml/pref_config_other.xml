@@ -333,11 +333,6 @@
             android:title="@string/shrink_database"
             app:iconSpaceReserved="false" />
 
-        <io.legado.app.lib.prefs.Preference
-            android:key="threadCount"
-            android:title="@string/threads_num_title"
-            app:iconSpaceReserved="false" />
-
         <io.legado.app.lib.prefs.SwitchPreference
             android:defaultValue="true"
             android:key="process_text"

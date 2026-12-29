@@ -468,7 +468,7 @@ class AutoTaskService : BaseService() {
         }
         "exactAlarmAllowed=$exact batteryExempt=${power?.isIgnoringBatteryOptimizations(packageName)} " +
             "deviceIdle=${power?.isDeviceIdleMode} powerSave=${power?.isPowerSaveMode} " +
-            "threads=${AppConfig.threadCount} recordLog=${AppConfig.recordLog}"
+            "updateThreads=${AppConfig.updateThreadCount} searchThreads=${AppConfig.searchThreadCount} downloadThreads=${AppConfig.downloadThreadCount} recordLog=${AppConfig.recordLog}"
     }.getOrDefault("environment=unavailable")
 
     // Do not copy script exceptions' messages/URLs/response bodies into the always-on journal.
@@ -535,8 +535,8 @@ class AutoTaskService : BaseService() {
             return
         }
 
-        // Reuse the user's update/search thread limit for scheduled tasks as well.
-        val maxConcurrency = AppConfig.threadCount.coerceIn(1, 16)
+        // 定时任务沿用「更新线程数」（上限维持原来的 16，避免定时任务一次并发过多）
+        val maxConcurrency = AppConfig.updateThreadCount.coerceIn(1, 16)
         val trace = AutoTaskBatchTrace(cycle, resumable.size, maxConcurrency, SystemClock::elapsedRealtime)
         activeBatch = trace
         schedulerPhase = "running"

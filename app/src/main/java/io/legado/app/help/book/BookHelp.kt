@@ -288,6 +288,8 @@ object BookHelp {
         book: Book,
         bookChapter: BookChapter,
         content: String,
+        // 阅读页正文配图加载保持旧版行为（沿用旧总线程数 threadCount），不随「下载线程」变化；
+        // 离线缓存补图由调用方显式传 concurrency = 1
         concurrency: Int = AppConfig.threadCount,
         includeSegmentComment: Boolean = true,
     ) = coroutineScope {

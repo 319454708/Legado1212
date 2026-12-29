@@ -90,6 +90,12 @@ internal object MySettingsCatalog {
                     summaryRes = R.string.theme_setting_s
                 ),
                 MySettingsRow(
+                    key = "threadSetting",
+                    iconRes = R.drawable.ic_update,
+                    titleRes = R.string.thread_settings,
+                    summaryRes = R.string.thread_settings_s
+                ),
+                MySettingsRow(
                     key = "setting",
                     iconRes = R.drawable.ic_cfg_other,
                     titleRes = R.string.other_setting,

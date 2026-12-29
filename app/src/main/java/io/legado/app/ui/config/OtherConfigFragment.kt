@@ -85,7 +85,6 @@ class OtherConfigFragment : PreferenceFragment(),
         upPreferenceSummary(PreferKey.preDownloadNum, AppConfig.preDownloadNum.toString())
         upPreferenceSummary(PreferKey.backwardPreDownloadNum, AppConfig.backwardPreDownloadNum.toString())
         upPreferenceSummary(PreferKey.tocPartialLoadInterval, AppConfig.tocPartialLoadInterval.toString())
-        upPreferenceSummary(PreferKey.threadCount, AppConfig.threadCount.toString())
         upPreferenceSummary(PreferKey.webPort, AppConfig.webPort.toString())
         upWebServiceTokenSummary()
         AppConfig.defaultBookTreeUri?.let {
@@ -134,10 +133,6 @@ class OtherConfigFragment : PreferenceFragment(),
             PreferKey.tocPartialLoadInterval -> showNumberPicker(
                 getString(R.string.pt_toc_partial_load_interval), 60, 0, AppConfig.tocPartialLoadInterval
             ) { AppConfig.tocPartialLoadInterval = it }
-
-            PreferKey.threadCount -> showNumberPicker(
-                getString(R.string.threads_num_title), 999, 1, AppConfig.threadCount
-            ) { AppConfig.threadCount = it }
 
             PreferKey.webPort -> showNumberPicker(
                 getString(R.string.web_port_title), 60000, 1024, AppConfig.webPort
@@ -189,11 +184,6 @@ class OtherConfigFragment : PreferenceFragment(),
 
             PreferKey.tocPartialLoadInterval -> {
                 upPreferenceSummary(key, AppConfig.tocPartialLoadInterval.toString())
-            }
-
-            PreferKey.threadCount -> {
-                upPreferenceSummary(key, AppConfig.threadCount.toString())
-                postEvent(PreferKey.threadCount, "")
             }
 
             PreferKey.webPort -> {
@@ -285,7 +275,6 @@ class OtherConfigFragment : PreferenceFragment(),
             PreferKey.tocPartialLoadInterval -> preference.summary =
                 getString(R.string.ps_toc_partial_load_interval, value)
 
-            PreferKey.threadCount -> preference.summary = getString(R.string.threads_num, value)
             PreferKey.webPort -> preference.summary = getString(R.string.web_port_summary, value)
             PreferKey.bitmapCacheSize -> preference.summary =
                 getString(R.string.bitmap_cache_size_summary, value)

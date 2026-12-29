@@ -1,6 +1,8 @@
 package io.legado.app.help.storage
 
+import android.content.SharedPreferences
 import io.legado.app.R
+import io.legado.app.constant.AppConst
 import io.legado.app.constant.PreferKey
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
@@ -31,7 +33,20 @@ object BackupConfig {
     val ignoreConfig: HashMap<String, Boolean> by lazy {
         val file = FileUtils.createFileIfNotExist(ignoreConfigPath)
         val json = file.readText()
-        GSON.fromJsonObject<HashMap<String, Boolean>>(json).getOrNull() ?: hashMapOf()
+        val map = GSON.fromJsonObject<HashMap<String, Boolean>>(json).getOrNull() ?: hashMapOf()
+        // 旧版只有一项「是否忽略线程数」(threadCount)：同步展开为三项（已单独设过的不覆盖）
+        map.remove(PreferKey.threadCount)?.let { ignored ->
+            if (!map.containsKey(PreferKey.updateThreadCount)) {
+                map[PreferKey.updateThreadCount] = ignored
+            }
+            if (!map.containsKey(PreferKey.searchThreadCount)) {
+                map[PreferKey.searchThreadCount] = ignored
+            }
+            if (!map.containsKey(PreferKey.downloadThreadCount)) {
+                map[PreferKey.downloadThreadCount] = ignored
+            }
+        }
+        map
     }
 
     // ==================== 配置项Key常量 ====================
@@ -61,7 +76,9 @@ object BackupConfig {
         coverConfigKey,
         PreferKey.bookshelfLayout,
         PreferKey.showRss,
-        PreferKey.threadCount,
+        PreferKey.updateThreadCount,
+        PreferKey.searchThreadCount,
+        PreferKey.downloadThreadCount,
         localBookKey,
         bookCacheKey
     )
@@ -74,7 +91,9 @@ object BackupConfig {
         appCtx.getString(R.string.cover_config),
         appCtx.getString(R.string.bookshelf_layout),
         appCtx.getString(R.string.show_rss),
-        appCtx.getString(R.string.thread_count),
+        appCtx.getString(R.string.update_thread_count),
+        appCtx.getString(R.string.search_thread_count),
+        appCtx.getString(R.string.download_thread_count),
         appCtx.getString(R.string.local_book),
         appCtx.getString(R.string.book_cache)
     )
@@ -190,7 +209,9 @@ object BackupConfig {
             // 书架布局相关配置统一处理
             (PreferKey.bookshelfLayout == key || PreferKey.folderLayout == key || PreferKey.bookLayout == key) && ignoreBookshelfLayout -> false
             PreferKey.showRss == key && ignoreShowRss -> false
-            PreferKey.threadCount == key && ignoreThreadCount -> false
+            ignoreUpdateThreadCount && PreferKey.updateThreadCount == key -> false
+            ignoreSearchThreadCount && PreferKey.searchThreadCount == key -> false
+            ignoreDownloadThreadCount && PreferKey.downloadThreadCount == key -> false
             else -> true
         }
     }
@@ -221,9 +242,42 @@ object BackupConfig {
     private val ignoreShowRss: Boolean
         get() = ignoreConfig[PreferKey.showRss] == true
 
-    /** 是否忽略线程数 */
-    private val ignoreThreadCount: Boolean
-        get() = ignoreConfig[PreferKey.threadCount] == true
+    /** 是否忽略更新线程数 */
+    private val ignoreUpdateThreadCount: Boolean
+        get() = ignoreConfig[PreferKey.updateThreadCount] == true
+
+    /** 是否忽略搜索线程数 */
+    private val ignoreSearchThreadCount: Boolean
+        get() = ignoreConfig[PreferKey.searchThreadCount] == true
+
+    /** 是否忽略下载线程数 */
+    private val ignoreDownloadThreadCount: Boolean
+        get() = ignoreConfig[PreferKey.downloadThreadCount] == true
+
+    /**
+     * 旧版备份兼容：旧备份里只有 threadCount 一个线程键，
+     * 恢复时按旧值回填三个新线程设置（用户单独勾选了忽略的那项不回填，按各自范围夹紧）。
+     */
+    fun putLegacyThreadCount(edit: SharedPreferences.Editor, legacy: Int) {
+        if (!ignoreUpdateThreadCount) {
+            edit.putInt(
+                PreferKey.updateThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_UPDATE_THREAD)
+            )
+        }
+        if (!ignoreSearchThreadCount) {
+            edit.putInt(
+                PreferKey.searchThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_SEARCH_THREAD)
+            )
+        }
+        if (!ignoreDownloadThreadCount) {
+            edit.putInt(
+                PreferKey.downloadThreadCount,
+                legacy.coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD)
+            )
+        }
+    }
 
     /** 是否忽略本地书籍 */
     val ignoreLocalBook: Boolean

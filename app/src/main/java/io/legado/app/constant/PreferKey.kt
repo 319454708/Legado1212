@@ -94,7 +94,11 @@ object PreferKey {
     const val backupPath = "backupUri"
     const val restoreIgnore = "restoreIgnore"
     const val restoreShowSelector = "restoreShowSelector"
+    /** 旧版唯一的总线程数键（更新/搜索/下载共用）；仅作兼容回退，界面已拆成下面三项 */
     const val threadCount = "threadCount"
+    const val updateThreadCount = "updateThreadCount"
+    const val searchThreadCount = "searchThreadCount"
+    const val downloadThreadCount = "downloadThreadCount"
     const val cacheConcurrentRate = "cacheConcurrentRate"
     const val verboseUpdateLog = "verboseUpdateLog" // 详细更新日志开关
     const val webPort = "webPort"

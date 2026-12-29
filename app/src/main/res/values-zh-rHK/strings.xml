@@ -337,6 +337,12 @@
     <string name="auto_expand_find">自動展開發現</string>
     <string name="default_expand_first">默認展開第一組發現</string>
     <string name="threads_num">當前線程數 %s</string>
+    <string name="thread_settings">線程設定</string>
+    <string name="thread_settings_s">更新、搜尋、下載線程數分開設定</string>
+    <string name="update_thread_count">更新線程</string>
+    <string name="search_thread_count">搜尋線程</string>
+    <string name="download_thread_count">下載線程</string>
+    <string name="thread_setting_summary">當前線程數 %1$d（數值越高越不穩定）</string>
     <string name="read_aloud_speed">朗讀語速</string>
     <string name="auto_next_page">自動翻頁</string>
     <string name="auto_next_page_stop">停止自動翻頁</string>

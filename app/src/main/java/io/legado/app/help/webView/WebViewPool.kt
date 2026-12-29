@@ -107,7 +107,8 @@ object WebViewPool {
     // 是否需要初始化清理定时器
     private var needInitialize = true
 
-    // 池子总容量（闲置+使用），根据线程数动态计算，最小为 5
+    // 池子总容量（闲置+使用），根据线程数动态计算，最小为 5。
+    // 这里沿用旧总线程数 threadCount（保持原有表现，不随新拆分的三个线程数放大 WebView 池）
     private val CACHED_WEB_VIEW_MAX_NUM = max(AppConfig.threadCount / 10, 5)
 
     // 闲置5分钟后销毁
