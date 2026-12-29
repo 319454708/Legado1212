@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +36,7 @@ import io.legado.app.utils.postEvent
  * 点击一行弹出数字输入弹窗：左边减号、中间数字（可直接删掉重输）、右边加号，点「确认」保存；
  * 超出范围的输入在确认时夹到范围内。保存后写入对应偏好键并发事件，让后台线程池按新值重建。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThreadSettingsScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
