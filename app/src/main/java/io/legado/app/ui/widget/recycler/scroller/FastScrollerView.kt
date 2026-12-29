@@ -117,13 +117,13 @@ class FastScrollerView @JvmOverloads constructor(
     init {
         visibility = INVISIBLE
         alpha = 0f
-        paddingBottom = minBottomInset.toInt()
+        setPadding(paddingLeft, paddingTop, paddingRight, minBottomInset.toInt())
         // 底部避让：系统导航条与蓝线位置（约 52dp）取较大者，
         // 蓝线以下不绘制轨道、也不响应拖动。
         setOnApplyWindowInsetsListenerCompat { _, windowInsets ->
             val bottom = max(windowInsets.navigationBarHeight, minBottomInset.toInt())
             if (paddingBottom != bottom) {
-                paddingBottom = bottom
+                setPadding(paddingLeft, paddingTop, paddingRight, bottom)
                 updateThumb()
             }
             windowInsets
