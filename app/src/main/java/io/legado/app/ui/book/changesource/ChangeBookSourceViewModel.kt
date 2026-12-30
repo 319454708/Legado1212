@@ -59,7 +59,7 @@ import kotlin.math.min
 
 @Suppress("MemberVisibilityCanBePrivate")
 open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(application) {
-    private val threadCount = AppConfig.searchThreadCount
+    private val threadCount = AppConfig.safeSearchThreadCount
     private var searchPool: ExecutorCoroutineDispatcher? = null
     val searchStateData = MutableLiveData<Boolean>()
     var searchFinishCallback: ((isEmpty: Boolean) -> Unit)? = null

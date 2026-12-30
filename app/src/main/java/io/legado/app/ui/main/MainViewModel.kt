@@ -51,7 +51,7 @@ import io.legado.app.model.SourceCallBack
 
 class MainViewModel(application: Application) : BaseViewModel(application) {
     // 更新线程池：书架刷新/更新目录用「更新线程数」
-    private var updateThreadCount = AppConfig.updateThreadCount
+    private var updateThreadCount = AppConfig.safeUpdateThreadCount
     private var updatePoolSize = min(updateThreadCount, AppConst.MAX_THREAD)
     private var upTocPool = Executors.newFixedThreadPool(updatePoolSize).asCoroutineDispatcher()
     // 下载线程池：书架更新后的自动预下载单独用「下载线程数」，不再和更新线程抢同一个池
@@ -92,7 +92,7 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
 
     /** 「更新线程数」变更后重建更新线程池（更新任务进行中时不打断，下次更新启动时生效） */
     fun upPool() {
-        updateThreadCount = AppConfig.updateThreadCount
+        updateThreadCount = AppConfig.safeUpdateThreadCount
         if (upTocJob?.isActive == true) {
             return
         }

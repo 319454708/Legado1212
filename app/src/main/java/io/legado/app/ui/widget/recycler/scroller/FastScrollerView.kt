@@ -87,6 +87,7 @@ class FastScrollerView @JvmOverloads constructor(
 
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+            syncAdapterObserver()
             updateThumb()
         }
 
@@ -102,6 +103,7 @@ class FastScrollerView @JvmOverloads constructor(
 
     private val layoutChangeListener =
         View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            syncAdapterObserver()
             updateThumb()
         }
 
@@ -135,11 +137,25 @@ class FastScrollerView @JvmOverloads constructor(
         this.recyclerView = recyclerView
         recyclerView.addOnScrollListener(scrollListener)
         recyclerView.addOnLayoutChangeListener(layoutChangeListener)
-        recyclerView.adapter?.let {
-            it.registerAdapterDataObserver(adapterDataObserver)
-            observedAdapter = it
-        }
+        syncAdapterObserver()
         updateThumb()
+    }
+
+    /**
+     * 让数据观察者始终跟着 RecyclerView 当前的 adapter：
+     * adapter 被替换（setAdapter / 换数据源）时先注销旧 adapter 的观察者、再注册新的，
+     * 避免滚动条继续挂在已被换掉的旧 adapter 上（新列表增减数据时不再刷新）。
+     */
+    private fun syncAdapterObserver() {
+        val rv = recyclerView ?: return
+        val current = rv.adapter
+        if (current === observedAdapter) return
+        observedAdapter?.unregisterAdapterDataObserver(adapterDataObserver)
+        observedAdapter = null
+        if (current != null) {
+            current.registerAdapterDataObserver(adapterDataObserver)
+            observedAdapter = current
+        }
     }
 
     fun detachFromRecyclerView() {
@@ -159,6 +175,7 @@ class FastScrollerView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        syncAdapterObserver()
         applyThemeColors()
     }
 
@@ -339,6 +356,7 @@ class FastScrollerView @JvmOverloads constructor(
 
     private fun updateThumb() {
         val rv = recyclerView ?: return
+        syncAdapterObserver()
         val travel = travel()
         if (travel <= 0f) {
             hideImmediately()

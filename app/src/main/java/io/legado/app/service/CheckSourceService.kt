@@ -57,7 +57,7 @@ import kotlin.math.min
  * 校验书源
  */
 class CheckSourceService : BaseService() {
-    private var threadCount = AppConfig.updateThreadCount
+    private var threadCount = AppConfig.safeUpdateThreadCount
     private var searchCoroutine =
         Executors.newFixedThreadPool(min(threadCount, AppConst.MAX_THREAD)).asCoroutineDispatcher()
     private var notificationMsg = appCtx.getString(R.string.service_starting)

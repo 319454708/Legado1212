@@ -356,7 +356,7 @@ object ContentCacheGuard {
             val content = try {
                 if (!BookHelp.hasContent(book, chapter)) continue
                 BookHelp.getContent(book, chapter)
-            } catch (e: Throwable) {
+            } catch (e: Exception) {
                 AppLog.put("扫描跳过规则：读取缓存失败 ${book.name} - ${chapter.title}", e)
                 null
             } ?: continue
@@ -672,7 +672,7 @@ object ContentCacheGuard {
     fun readEditedContent(book: Book, chapter: BookChapter): String? {
         return try {
             BookHelp.getContentRaw(book, chapter)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             AppLog.put("读取手动编辑正文失败 ${book.name} ${chapter.title}", e)
             null
         }
@@ -710,7 +710,7 @@ object ContentCacheGuard {
         if (manual) consumeManualRefresh(book, bookChapter)
         val oldFile = try {
             BookHelp.getContentFile(book, bookChapter)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             null
         }
         // 用户手动编辑过的章节：编辑版本（含空白编辑）优先，不参与占位清理与正文校验。
@@ -725,7 +725,7 @@ object ContentCacheGuard {
         }
         var oldContent = try {
             BookHelp.getContent(book, bookChapter)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             AppLog.put("读取旧正文缓存失败 ${book.name} ${bookChapter.title}", e)
             null
         }
@@ -1029,7 +1029,7 @@ object ContentCacheGuard {
             BookHelp.saveText(book, bookChapter, content)
             postEvent(EventBus.SAVE_CONTENT, Pair(book, bookChapter))
             true
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             AppLog.put("保存正文失败 ${book.name} ${bookChapter.title}", e)
             false
         }
@@ -1067,7 +1067,7 @@ object ContentCacheGuard {
                 )
                 alignOldFileIfTitleChanged(book, chapter, try {
                     BookHelp.getContentFile(book, chapter)
-                } catch (e: Throwable) {
+                } catch (e: Exception) {
                     null
                 })
                 return editedContent
@@ -1076,7 +1076,7 @@ object ContentCacheGuard {
         }
         var oldContent = try {
             BookHelp.getContent(book, chapter)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             null
         }
         // 只在手动刷新时：旧缓存是占位正文则清掉这条脏缓存，按无有效旧正文处理；

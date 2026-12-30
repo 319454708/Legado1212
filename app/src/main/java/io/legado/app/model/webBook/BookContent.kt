@@ -273,7 +273,7 @@ object BookContent {
                 for (urlStr in contentData.second) {
                     emit(urlStr)
                 }
-            }.mapAsync(AppConfig.updateThreadCount) { urlStr ->
+            }.mapAsync(AppConfig.safeUpdateThreadCount) { urlStr ->
                 val analyzeUrl = AnalyzeUrl(
                     mUrl = urlStr,
                     source = bookSource,

@@ -652,6 +652,24 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefInt(PreferKey.downloadThreadCount, value.coerceIn(1, AppConst.MAX_DOWNLOAD_THREAD))
         }
 
+    /**
+     * 执行层安全并发上限：界面仍允许填到 999（[AppConst.MAX_UPDATE_THREAD]/[AppConst.MAX_SEARCH_THREAD]），
+     * 但真正同时跑流式并发任务（章节/目录/搜索/换源等）时最多开这么多，避免手输 999 瞬间拉起大量协程。
+     */
+    private const val MAX_SAFE_STREAM_THREAD = 32
+
+    /** 更新相关流式并发的执行层安全值（界面设置不变，执行时夹到 1–32） */
+    val safeUpdateThreadCount: Int
+        get() = updateThreadCount.coerceIn(1, MAX_SAFE_STREAM_THREAD)
+
+    /** 搜索相关流式并发的执行层安全值（界面设置不变，执行时夹到 1–32） */
+    val safeSearchThreadCount: Int
+        get() = searchThreadCount.coerceIn(1, MAX_SAFE_STREAM_THREAD)
+
+    /** 阅读页配图加载沿用的旧总线程数 [threadCount] 的执行层安全值（同样夹到 1–32） */
+    val safeLegacyThreadCount: Int
+        get() = threadCount.coerceIn(1, MAX_SAFE_STREAM_THREAD)
+
     /** 默认更新/搜索线程数（与旧版 threadCount 默认值一致） */
     private const val DEFAULT_UPDATE_THREAD_COUNT = 16
     private const val DEFAULT_SEARCH_THREAD_COUNT = 16

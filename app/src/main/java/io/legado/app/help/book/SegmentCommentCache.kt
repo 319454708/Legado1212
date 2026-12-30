@@ -65,7 +65,10 @@ object SegmentCommentCache {
         val option = parseOption(optionStr) ?: return false
         val style = option.valueIgnoreCase("style")
         val styleText = style.equals("TEXT", ignoreCase = true)
-        if (!style.isNullOrBlank() && !styleText) return false
+        val styleFull = style.equals("FULL", ignoreCase = true)
+        val dataSvg = raw.startsWith("data:image/svg+xml", ignoreCase = true)
+        // TEXT 保持原逻辑；FULL 只放行内联 SVG（神评论横幅/本章说卡片），普通铺满配图照旧不认
+        if (!style.isNullOrBlank() && !styleText && !(styleFull && dataSvg)) return false
         val type = option.valueIgnoreCase("type").orEmpty().lowercase()
         val knownType = type in FORCED_BUBBLE_TYPES
         val script = listOfNotNull(
@@ -82,8 +85,8 @@ object SegmentCommentCache {
             js.contains("showreview(") ||
             js.contains("createsvg") ||
             js.contains("paragraph")
-        val dataSvg = raw.startsWith("data:image/svg+xml", ignoreCase = true)
-        return knownType || clickLike || (styleText && dataSvg) || (js.isNotBlank() && (styleText || knownType || clickLike || jsLike))
+        return knownType || clickLike || (styleText && dataSvg) || (styleFull && dataSvg) ||
+            (js.isNotBlank() && (styleText || knownType || clickLike || jsLike))
     }
 
     private fun parseOption(optionStr: String): Map<String, String>? {

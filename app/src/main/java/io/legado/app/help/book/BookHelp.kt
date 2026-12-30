@@ -290,7 +290,7 @@ object BookHelp {
         content: String,
         // 阅读页正文配图加载保持旧版行为（沿用旧总线程数 threadCount），不随「下载线程」变化；
         // 离线缓存补图由调用方显式传 concurrency = 1
-        concurrency: Int = AppConfig.threadCount,
+        concurrency: Int = AppConfig.safeLegacyThreadCount,
         includeSegmentComment: Boolean = true,
     ) = coroutineScope {
         // 手动编辑过的章节：配图以编辑版本为准，删掉的图不再补回来
